@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-stone-50 text-stone-800 antialiased;
+    font-family: 'Noto Sans SC', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  ::selection {
+    @apply bg-forest-200 text-forest-900;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-lg hover:shadow-forest-900/5;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-forest-600 text-white shadow-sm hover:bg-forest-700 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn border border-stone-300 bg-white text-stone-700 hover:border-forest-400 hover:bg-forest-50 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn text-stone-600 hover:bg-stone-100 active:scale-[0.98];
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm outline-none transition placeholder:text-stone-400 focus:border-forest-500 focus:ring-2 focus:ring-forest-500/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-stone-700;
+  }
+
+  .section-title {
+    @apply font-serif text-2xl font-bold text-stone-900 md:text-3xl;
+  }
+}
+
+/* Leaflet 容器与自定义标记样式 */
+.leaflet-container {
+  @apply z-0 font-sans;
+}
+
+.bird-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #4f8c64;
+  box-shadow: 0 2px 8px rgba(15, 33, 26, 0.25);
+  color: #305a41;
+  font-weight: 700;
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.bird-marker:hover {
+  transform: scale(1.12);
+  z-index: 1000 !important;
+}
+
+.bird-marker.is-selected {
+  background: #3b704f;
+  border-color: #223d31;
+  color: #ffffff;
+  transform: scale(1.18);
+  z-index: 1000 !important;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-stone-300;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
