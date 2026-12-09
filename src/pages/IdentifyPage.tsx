@@ -315,7 +315,10 @@ export default function IdentifyPage() {
       }
 
       // 串行识别：一次一张，避免本地模型并发争抢或云端限流
+      // 注意跳过已标记为 error 的项（比如转码失败的 HEIC），
+      // 否则会用原始文件再跑一遍识别，把上面给出的友好提示覆盖掉
       for (const it of created) {
+        if (it.stage === 'error') continue
         // eslint-disable-next-line no-await-in-loop
         await recognizeItem(it.id, it.preview)
       }
