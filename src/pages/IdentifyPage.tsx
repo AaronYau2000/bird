@@ -33,7 +33,6 @@ import {
   loadImage,
   makeThumbnail,
   normalizeToJpeg,
-  SAFE_IMAGE_TYPES as SAFE_TYPES,
   type Prediction,
 } from '../lib/recognizer'
 import {
@@ -261,8 +260,8 @@ export default function IdentifyPage() {
       for (const f of use) {
         // iPhone 相册里的照片默认是 HEIC，Safari 之外的浏览器基本读不了，
         // 先在本地转成 JPEG，后续所有环节都只处理 JPEG。
-        const file = await normalizeToJpeg(f)
-        if (file.type === f.type && !SAFE_TYPES.includes(file.type)) {
+        const { file, ok } = await normalizeToJpeg(f)
+        if (!ok) {
           // 转码失败：直接在这一项上给出明确原因，而不是让它走到云端再报「连不上」
           convertFailed++
           created.push({

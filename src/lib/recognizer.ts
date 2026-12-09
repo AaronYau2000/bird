@@ -381,9 +381,15 @@ export const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
  *  - 在前端就转成 JPEG，后续预览、缩略图、云端识别全都只面对一种格式。
  *
  * 已经是安全格式的文件原样返回，避免无谓的重编码损耗。
+ *
+ * @returns 转码结果。ok=false 表示这个文件浏览器根本读不了，
+ *          调用方应直接提示用户转换格式，而不是让它流到云端再报错。
  */
-export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<File> {
-  if (SAFE_IMAGE_TYPES.includes(file.type)) return file
+export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<{
+  file: File
+  ok: boolean
+}> {
+  if (SAFE_IMAGE_TYPES.includes(file.type)) return { file, ok: true }
 
   const url = URL.createObjectURL(file)
   try {
@@ -429,10 +435,9 @@ export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<File>
     if (!blob) throw new Error('toBlob failed')
 
     const name = file.name.replace(/\.[^.]+$/, '') || 'photo'
-    return new File([blob], `${name}.jpg`, { type: 'image/jpeg' })
+    return { file: new File([blob], `${name}.jpg`, { type: 'image/jpeg' }), ok: true }
   } catch {
-    // 转码失败就把原文件交出去，让后面的逻辑给出更准确的错误
-    return file
+    return { file, ok: false }
   } finally {
     URL.revokeObjectURL(url)
   }
