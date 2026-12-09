@@ -32,6 +32,7 @@ import {
   extractFeatures,
   loadImage,
   makeThumbnail,
+  normalizeToJpeg,
   type Prediction,
 } from '../lib/recognizer'
 import {
@@ -240,7 +241,7 @@ export default function IdentifyPage() {
     async (files: File[]) => {
       const imgs = files.filter((f) => f.type.startsWith('image/'))
       if (imgs.length === 0) {
-        toast('未添加图片', '请上传 JPG / PNG / WebP 格式的图片')
+        toast('未添加图片', '请上传 JPG / PNG / WebP / HEIC 格式的图片')
         return
       }
       const accepted = imgs.filter((f) => f.size <= MAX_SIZE)
@@ -256,7 +257,10 @@ export default function IdentifyPage() {
 
       const created: PhotoItem[] = []
       for (const f of use) {
-        const url = URL.createObjectURL(f)
+        // iPhone 相册里的照片默认是 HEIC，Safari 之外的浏览器基本读不了，
+        // 先在本地转成 JPEG，后续所有环节都只处理 JPEG。
+        const file = await normalizeToJpeg(f)
+        const url = URL.createObjectURL(file)
         let t = url
         try {
           t = await makeThumbnail(url)
@@ -265,7 +269,7 @@ export default function IdentifyPage() {
         }
         created.push({
           id: nextId(),
-          fileName: f.name,
+          fileName: file.name,
           preview: url,
           thumb: t,
           stage: 'pending',

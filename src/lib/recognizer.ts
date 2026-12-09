@@ -367,3 +367,50 @@ export function makeThumbnail(src: string, max = 480): Promise<string> {
     img.src = src
   })
 }
+
+/** Safari 能直接读、其余浏览器也能读的图片格式 */
+const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/**
+ * 把上传的文件统一转成 JPEG。
+ *
+ * 为什么要做这一步：
+ *  - iPhone 相册里的照片默认是 HEIC/HEIF。除了 Safari 自身，
+ *    绝大多数浏览器（以及 iOS 上某些走 blob URL 的路径）根本解码不了，
+ *    直接会出现「图片加载失败」或上传后一片空白。
+ *  - 在前端就转成 JPEG，后续预览、缩略图、云端识别全都只面对一种格式。
+ *
+ * 已经��安全格式的文件原样返回，避免无谓的重编码损耗。
+ */
+export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<File> {
+  if (SAFE_IMAGE_TYPES.includes(file.type)) return file
+
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('decode failed'))
+      el.src = url
+    })
+
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.9)
+    )
+    if (!blob) return file
+
+    const name = file.name.replace(/\.[^.]+$/, '') || 'photo'
+    return new File([blob], `${name}.jpg`, { type: 'image/jpeg' })
+  } catch {
+    // 转码失败就把原文件交出去，让后面的逻辑给出更准确的错误
+    return file
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

@@ -412,11 +412,21 @@ function alignToGuide(m: CloudMatch): string | undefined {
   return undefined
 }
 
-/** 压缩图片到指定长边，返回 dataURL（不含前缀）与 mime */
+/**
+ * 压缩图片到指定长边，返回 dataURL（不含前缀）与 mime。
+ *
+ * 为什么这么较劲：
+ *  - iPhone 拍出来的原图是 HEIC，Safari 里 `new Image()` 直接加载失败，
+ *    必须先转成 JPEG 再画进 canvas。
+ *  - 请求体是 base64，比原文件大 33%。实测在 iOS Safari 上，
+ *    几 MB 的 body 会让 fetch 直接抛 "Failed to fetch"（没有任何 HTTP 响应），
+ *    表现成"连不上服务器"，其实是请求太大被浏览器掐断。
+ *    所以这里把长边压到 1024、quality 降到 0.82，并做体积兜底。
+ */
 function compressImage(
   img: HTMLImageElement,
-  maxSide = 896,
-  quality = 0.85
+  maxSide = 1024,
+  quality = 0.82
 ): { base64: string; mime: string } {
   const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
   const w = Math.max(1, Math.round(img.naturalWidth * scale))
@@ -428,6 +438,51 @@ function compressImage(
   ctx.drawImage(img, 0, 0, w, h)
   const dataUrl = canvas.toDataURL('image/jpeg', quality)
   return { base64: dataUrl.split(',')[1], mime: 'image/jpeg' }
+}
+
+/** base64 上限：超过这个体积在 iOS Safari 上很容易触发 fetch 静默失败 */
+const MAX_BASE64_CHARS = 900 * 1024
+
+/**
+ * iOS Safari 加载失败时常见的替代格式。
+ * Safari 对 HEIC 有原生解码能力，但前提是走 <img> 标签；
+ * 用 File/Blob 构造的 objectURL 有时解码不了，此时用 createImageBitmap 再试一次。
+ */
+async function decodeImage(src: string): Promise<HTMLImageElement> {
+  const el = new Image()
+  el.crossOrigin = 'anonymous'
+  const ok = await new Promise<boolean>((resolve) => {
+    el.onload = () => resolve(true)
+    el.onerror = () => resolve(false)
+    el.src = src
+  })
+  if (ok) return el
+
+  // 兜底：createImageBitmap 对某些 blob 更宽容
+  try {
+    const blob = await (await fetch(src)).blob()
+    const bmp = await createImageBitmap(blob)
+    const canvas = document.createElement('canvas')
+    canvas.width = bmp.width
+    canvas.height = bmp.height
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0)
+    const url = canvas.toDataURL('image/jpeg', 0.95)
+    const el2 = new Image()
+    await new Promise<void>((resolve, reject) => {
+      el2.onload = () => resolve()
+      el2.onerror = () => reject(new Error('decode failed'))
+      el2.src = url
+    })
+    return el2
+  } catch {
+    throw new Error(
+      [
+        '图片无法解码。',
+        'iPhone 直接拍照得到的是 HEIC 格式，部分浏览器无法读取。',
+        '建议：在相册里把图片「转换为 JPEG」后再上传，或先用其他 App 导出为 JPG。',
+      ].join('\n')
+    )
+  }
 }
 
 function buildPrompt(): string {
@@ -798,12 +853,14 @@ export function explainNetworkError(provider: ProviderId, e: unknown): string {
 
   return [
     `无法连接到 ${host}（浏览器网络层失败，未收到任何 HTTP 响应）。`,
-    '常见原因：',
-    '① 网络/代理问题：确认能正常访问该服务商的网站；',
-    '② HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
-    '③ 跨域被拒：服务商未对本站域名开放 CORS；',
+    '常见原因（按可能性排序）：',
+    '① 请求体过大：iOS Safari 在移动网络下上传大图会直接掐断连接，' +
+      '此时并非网络不通，而是图片太大。页面已自动压缩，若仍失败请换一张更小的照片；',
+    '② 网络/代理问题：确认能正常访问该服务商的网站；',
+    '③ HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
+    '④ 跨域被拒：服务商未对本站域名开放 CORS；',
     keyTip,
-    '排查建议：先点「测试连接」，若仍失败，请用同一个 Key 在服务商官网的在线对话里验证密钥是否有效。',
+    '排查建议：先点「测试连接」验证 Key 本身可用；若测试连接成功但识图失败，多半是第 ① 条。',
   ].join('\n')
 }
 
@@ -817,15 +874,21 @@ export async function recognizeWithCloud(
   signal?: AbortSignal
 ): Promise<CloudResult> {
   const start = performance.now()
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image()
-    el.crossOrigin = 'anonymous'
-    el.onload = () => resolve(el)
-    el.onerror = () => reject(new Error('图片加载失败'))
-    el.src = imageSrc
-  })
+  const img = await decodeImage(imageSrc)
 
-  const { base64 } = compressImage(img)
+  let { base64 } = compressImage(img)
+  if (!base64) {
+    throw new Error('图片压缩失败，请换一张照片重试。')
+  }
+  // 体积兜底：base64 超过 ~900KB 时，iOS Safari 的 fetch 很可能静默失败
+  // （表现为「连不上服务器」）。这里主动降质重压一次。
+  if (base64.length > MAX_BASE64_CHARS) {
+    const smaller = compressImage(img, 768, 0.7)
+    if (smaller.base64.length < base64.length) {
+      base64 = smaller.base64
+    }
+  }
+
   const text =
     config.protocol === 'gemini'
       ? await callGemini(config, base64, signal)
