@@ -81,6 +81,45 @@ npm run preview  # 本地预览生产构建
 
 > 项目使用 **HashRouter** 路由，因此无需任何额外的 SPA 404 重写配置。
 
+### 让页面「打开即可用」（可选）
+
+默认情况下访问者需要在「识别设置」里自己填 API Key。如果你希望**打开页面就能直接识别**，可以把配置内置进构建产物：
+
+**本地开发**
+
+```bash
+cp .env.example .env.local
+# 编辑 .env.local，填入 VITE_CLOUD_API_KEY
+npm run dev
+```
+
+**线上部署**：在 GitHub 仓库 **Settings → Secrets and variables → Actions** 里添加：
+
+| 类型 | 名称 | 说明 |
+| --- | --- | --- |
+| Secret | `VITE_CLOUD_API_KEY` | 服务商 API Key，形如智谱的 `id.secret` |
+| Variable | `VITE_CLOUD_MODEL` | 可选，如 `glm-4.6v-flash`（免费） |
+| Variable | `VITE_CLOUD_PROVIDER` | 可选，默认 `zhipu` |
+| Variable | `VITE_CLOUD_BASE_URL` | 可选，留空用预设值 |
+
+未配置 Secret 时构建照常成功，页面回退到「手动填写 Key」或本地模式。
+
+> ⚠️ **务必注意**：`VITE_` 变量会被内联进前端 JS，任何访问者都能在源码里看到这个 Key。
+> 请使用**免费或限额极低的模型**（推荐 `glm-4.6v-flash`），并在服务商控制台设置用量上限。
+> 前端网页在原理上无法真正保密密钥。
+
+### 一键部署
+
+推送代码后 GitHub Actions 会自动构建部署。若要手动推送，用内置脚本，Token 只从环境变量读取：
+
+```bash
+export GITHUB_TOKEN=ghp_xxxxxxxx
+npm run deploy
+```
+
+或把 Token 写进 `.env.deploy.local`（已被 `.gitignore` 忽略），之后直接 `npm run deploy`。
+
+
 ---
 
 ## 🛠 技术栈

@@ -122,16 +122,52 @@ export interface CloudConfig {
 
 const LS_KEY = 'birding.cloud-vision.v1'
 
+/** 默认服务商（构建时可通过 VITE_CLOUD_PROVIDER 指定） */
+const DEFAULT_PROVIDER: ProviderId = 'zhipu'
+
+/**
+ * 构建期注入的默认配置。
+ *
+ * 在 `.env` / 部署环境里设置下列变量后，构建产物即自带可用配置，
+ * 打开页面无需任何手动填写即可直接识别：
+ *
+ *   VITE_CLOUD_PROVIDER=zhipu
+ *   VITE_CLOUD_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+ *   VITE_CLOUD_MODEL=glm-4.6v-flash
+ *   VITE_CLOUD_API_KEY=xxxxxxxx.yyyyyyyyyyyyyyyy
+ *
+ * 注意：Vite 的 VITE_ 变量会被内联进前端 JS，属于「公开信息」。
+ * 网页前端无法真正保密密钥，请务必使用限额低、可随时吊销的 Key，
+ * 并优先选择免费模型（如 glm-4.6v-flash）。
+ */
+function readEnvConfig(): CloudConfig | null {
+  const apiKey = (import.meta.env.VITE_CLOUD_API_KEY || '').trim()
+  if (!apiKey) return null
+
+  const providerId = (import.meta.env.VITE_CLOUD_PROVIDER || DEFAULT_PROVIDER) as ProviderId
+  const preset = PROVIDERS.find((p) => p.id === providerId) ?? PROVIDERS.find((p) => p.id === DEFAULT_PROVIDER)!
+  const baseUrl = (import.meta.env.VITE_CLOUD_BASE_URL || preset.baseUrl).trim().replace(/\/+$/, '')
+  const model = (import.meta.env.VITE_CLOUD_MODEL || preset.model).trim()
+  if (!baseUrl || !model) return null
+
+  return { provider: preset.id, baseUrl, model, apiKey, protocol: preset.protocol }
+}
+
+/** 构建期是否注入了可直接使用的云端配置 */
+export const ENV_CONFIG_AVAILABLE = Boolean((import.meta.env.VITE_CLOUD_API_KEY || '').trim())
+
 export function loadCloudConfig(): CloudConfig | null {
+  // 浏览器里保存过的配置优先，其次是构建期注入的默认配置
   try {
     const raw = localStorage.getItem(LS_KEY)
-    if (!raw) return null
-    const c = JSON.parse(raw) as CloudConfig
-    if (!c.apiKey || !c.baseUrl || !c.model) return null
-    return c
+    if (raw) {
+      const c = JSON.parse(raw) as CloudConfig
+      if (c.apiKey && c.baseUrl && c.model) return c
+    }
   } catch {
-    return null
+    /* ignore corrupt storage */
   }
+  return readEnvConfig()
 }
 
 export function saveCloudConfig(c: CloudConfig | null) {

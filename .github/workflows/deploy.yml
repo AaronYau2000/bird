@@ -32,6 +32,13 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # 通过仓库 Secrets 注入，密钥不写进代码、不进 git 历史。
+          # 未配置时构建仍会成功，页面回退到「手动填写」或本地模式。
+          VITE_CLOUD_PROVIDER: ${{ vars.VITE_CLOUD_PROVIDER || 'zhipu' }}
+          VITE_CLOUD_BASE_URL: ${{ vars.VITE_CLOUD_BASE_URL }}
+          VITE_CLOUD_MODEL: ${{ vars.VITE_CLOUD_MODEL }}
+          VITE_CLOUD_API_KEY: ${{ secrets.VITE_CLOUD_API_KEY }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
