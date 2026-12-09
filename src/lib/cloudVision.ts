@@ -458,47 +458,95 @@ function parseModelText(text: string): { items: RawBirdItem[]; note?: string } {
   }
 }
 
-/** OpenAI 兼容协议 */
+/**
+ * 智谱多模型降级链：某个模型限流 / 没额度时自动尝试下一个。
+ * 顺序按「免费优先、能力从高到低」排列。
+ */
+const ZHIPU_FALLBACKS = ['glm-4.6v-flash', 'glm-4.6v-flashx', 'glm-4.6v']
+
+/** 计算候选模型列表：当前模型排第一，随后是降级链里不重复的项 */
+function modelCandidates(config: CloudConfig): string[] {
+  const primary = config.model.trim()
+  if (config.provider !== 'zhipu') return [primary]
+  const rest = ZHIPU_FALLBACKS.filter((m) => m !== primary)
+  return [primary, ...rest]
+}
+
+/** OpenAI 兼容协议（含智谱的模型自动降级） */
 async function callOpenAICompatible(
   config: CloudConfig,
   base64: string,
   signal?: AbortSignal
 ): Promise<string> {
   const url = `${config.baseUrl.replace(/\/+$/, '')}/chat/completions`
-  const body = {
-    model: config.model,
-    temperature: 0.1,
-    max_tokens: 900,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: buildPrompt() },
-          {
-            type: 'image_url',
-            image_url: { url: `data:image/jpeg;base64,${base64}`, detail: 'high' },
-          },
-        ],
+  const candidates = modelCandidates(config)
+  const failures: string[] = []
+
+  for (let i = 0; i < candidates.length; i++) {
+    const model = candidates[i]
+    const body = {
+      model,
+      temperature: 0.1,
+      max_tokens: 900,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: buildPrompt() },
+            {
+              type: 'image_url',
+              image_url: { url: `data:image/jpeg;base64,${base64}`, detail: 'high' },
+            },
+          ],
+        },
+      ],
+    }
+    const res = await fetch(url, {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.apiKey}`,
       },
-    ],
+      body: JSON.stringify(body),
+    })
+
+    if (!res.ok || res.headers.get('content-type')?.includes('json') === false) {
+      const errText = await res.text().catch(() => '')
+      // 智谱常以 HTTP 200 + error 字段返回业务错误，需要额外判断
+      const bizErr = errText.includes('"error"')
+      if ((!res.ok || bizErr) && isRetryableWithOtherModel(res.status, errText) && i < candidates.length - 1) {
+        failures.push(`${model}：${explainHttpError(res.status, errText).split('\n')[0]}`)
+        continue
+      }
+      throw new Error(explainHttpError(res.status, errText))
+    }
+
+    const data = await res.json()
+    // 兜底：有些服务以 200 返回 error 对象
+    if (data?.error) {
+      const errText = JSON.stringify(data)
+      if (isRetryableWithOtherModel(res.status, errText) && i < candidates.length - 1) {
+        failures.push(`${model}：${explainHttpError(res.status, errText).split('\n')[0]}`)
+        continue
+      }
+      throw new Error(explainHttpError(res.status, errText))
+    }
+
+    const text: string = data?.choices?.[0]?.message?.content ?? ''
+    if (!text) {
+      if (i < candidates.length - 1) {
+        failures.push(`${model}：模型没有返回内容`)
+        continue
+      }
+      throw new Error('模型没有返回内容')
+    }
+    return text
   }
-  const res = await fetch(url, {
-    method: 'POST',
-    signal,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${config.apiKey}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '')
-    throw new Error(explainHttpError(res.status, errText))
-  }
-  const data = await res.json()
-  const text: string = data?.choices?.[0]?.message?.content ?? ''
-  if (!text) throw new Error('模型没有返回内容')
-  return text
+
+  throw new Error(
+    `所有可用模型都未能完成识别（可能是限流或额度不足）：\n${failures.join('\n')}`
+  )
 }
 
 /** Gemini 原生协议 */
@@ -534,7 +582,67 @@ async function callGemini(
   return text
 }
 
+/** 从响应体里提取智谱的业务错误码（如 1305 / 1113 / 1211） */
+function zhipuErrorCode(body: string): string | null {
+  try {
+    const o = JSON.parse(body)
+    const c = o?.error?.code
+    return c != null ? String(c) : null
+  } catch {
+    const m = body.match(/"code"\s*:\s*"?(\d+)"?/)
+    return m ? m[1] : null
+  }
+}
+
+/**
+ * 智谱的错误码有自己的含义，HTTP 状态码往往还是 200/429，
+ * 直接套用通用文案会说偏，所以单独翻译。
+ */
+function explainZhipuError(status: number, body: string): string | null {
+  const code = zhipuErrorCode(body)
+  if (!code) {
+    // 没有业务错误码时，至少把鉴权失败说清楚
+    if (status === 401 || status === 403) return `智谱鉴权失败（HTTP ${status}），API Key 可能无效或已被撤销。`
+    return null
+  }
+  switch (code) {
+    case '1113':
+      return [
+        '智谱账号余额不足，当前模型没有可用额度。',
+        '解决方式（二选一）：',
+        '  · 改用免费模型 glm-4.6v-flash',
+        '  · 到智谱控制台充值或领取资源包',
+      ].join('\n')
+    case '1305':
+      return [
+        '该模型当前访问量过大，被智谱限流（免费模型高峰期常见）。',
+        '建议：稍等几十秒重试，或把模型换成 glm-4.6v-flashx。',
+      ].join('\n')
+    case '1211':
+      return '模型代码不存在。请检查模型名是否拼写正确（智谱当前视觉模型为 glm-4.6v / glm-4.6v-flash）。'
+    case '1000':
+    case '1001':
+    case '1002':
+    case '1003':
+    case '1004':
+      return `智谱身份验证失败（${code}），API Key 可能无效或已被撤销。`
+    default:
+      return null
+  }
+}
+
+/** 这些错误属于「换个模型可能就好了」，值得自动降级重试 */
+function isRetryableWithOtherModel(status: number, body: string): boolean {
+  const code = zhipuErrorCode(body)
+  // 1305 限流、1113 该模型无额度 → 换模型有意义
+  if (code === '1305' || code === '1113') return true
+  // 通用限流
+  return status === 429
+}
+
 function explainHttpError(status: number, body: string): string {
+  const zhipu = explainZhipuError(status, body)
+  if (zhipu) return zhipu
   const short = body.slice(0, 200).replace(/\s+/g, ' ')
   switch (status) {
     case 401:
@@ -649,24 +757,45 @@ export async function testCloudConfig(config: CloudConfig): Promise<string> {
       if (!res.ok) throw new Error(explainHttpError(res.status, await res.text().catch(() => '')))
       return '连接成功，模型可用'
     }
-    const res = await fetch(`${config.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.model,
-        max_tokens: 20,
-        messages: [{ role: 'user', content: '只回复两个字：可用' }],
-      }),
-    })
-    if (!res.ok) throw new Error(explainHttpError(res.status, await res.text().catch(() => '')))
-    return '连接成功，模型可用'
+    const candidates = modelCandidates(config)
+    const failures: string[] = []
+    for (let i = 0; i < candidates.length; i++) {
+      const model = candidates[i]
+      const res = await fetch(`${config.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 20,
+          messages: [{ role: 'user', content: '只回复两个字：可用' }],
+        }),
+      })
+      const raw = await res.text().catch(() => '')
+      const bizErr = raw.includes('"error"')
+      if (!res.ok || bizErr) {
+        if (isRetryableWithOtherModel(res.status, raw) && i < candidates.length - 1) {
+          failures.push(`${model}：${explainHttpError(res.status, raw).split('\n')[0]}`)
+          continue
+        }
+        throw new Error(explainHttpError(res.status, raw))
+      }
+      // 降级成功时明确告诉用户实际用的是哪个模型
+      return i === 0
+        ? '连接成功，模型可用'
+        : `连接成功，但 ${candidates[0]} 不可用（限流或额度不足），已自动改用 ${model}`
+    }
+    throw new Error(`所有可用模型都不可用：\n${failures.join('\n')}`)
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
       throw new Error('连接超时（30 秒），请检查网络或服务商状态')
+    }
+    // 已经翻译好的业务错误直接透出，不要再套一层网络文案
+    if (e instanceof Error && /^[^\n]*(智谱|模型|API Key|接口|图片过大|请求|连接成功)/.test(e.message)) {
+      throw e
     }
     throw new Error(explainNetworkError(config.provider, e))
   } finally {
