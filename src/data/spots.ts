@@ -124,7 +124,7 @@ export const SPOTS: BirdingSpot[] = [
     ],
     bestMonths: [10, 11, 12, 1, 2, 3],
     notes: ['观鸟屋需早去占位，节假日尤其紧张', '请勿投喂鸟类'],
-    cover: './spot-images/cover-sz-bay-park.jpg',
+    cover: './spot-images/cover-sz-bay-mangrove.jpg',
     caption: 'AI 生成示意图（仅用于界面展示）',
   },
   {
