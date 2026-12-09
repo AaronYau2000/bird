@@ -175,7 +175,7 @@ export default function IdentifyPage() {
             patch({
               stage: 'error',
               elapsed: result.elapsedMs,
-              error: offGuideMessage(names, result.matches.length > 0),
+              error: offGuideMessage(names, result.matches.length > 0, result.note),
             })
             return
           }
@@ -1082,8 +1082,12 @@ function providerName(p: ProviderId) {
   return PROVIDERS.find((x) => x.id === p)?.name ?? p
 }
 
-function offGuideMessage(names: string, hadResult: boolean): string {
+function offGuideMessage(names: string, hadResult: boolean, note?: string): string {
   if (!hadResult) {
+    // 模型自己说了「画面中未见鸟类」，就如实转述，别让用户以为是故障
+    if (note && note !== '__PARSE_FAILED__') {
+      return `模型没有在照片中识别出鸟类（模型说明：${note}）。\n请确认照片中确实有鸟，或换一张更清晰、主体更大的照片。`
+    }
     return '模型没有在照片中识别出鸟类。\n请确认照片中确实有鸟，或换一张更清晰、主体更大的照片。'
   }
   return `模型识别结果为「${names}」，但该物种暂未收录进本图鉴（目前收录 ${BIRDS.length} 种华南常见鸟）。\n你可以换一张照片，或先在图鉴中按形态特征手动查找。`

@@ -240,6 +240,8 @@ export interface CloudResult {
   matches: CloudMatch[]
   /** 模型原始文本 */
   raw: string
+  /** 模型自述的说明（如「画面中未见鸟类」） */
+  note?: string
   /** 是否在图鉴中找到明确对应 */
   matchedCount: number
   elapsedMs: number
@@ -452,7 +454,7 @@ interface RawBirdItem {
   reason?: string
 }
 
-function parseModelText(text: string): { items: RawBirdItem[]; note?: string } {
+function parseModelText(text: string): { items: RawBirdItem[]; note?: string; raw?: string } {
   let s = text.trim()
   // 去掉 ```json ``` 包裹
   s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '')
@@ -465,8 +467,10 @@ function parseModelText(text: string): { items: RawBirdItem[]; note?: string } {
     const items: RawBirdItem[] = Array.isArray(obj.birds) ? obj.birds : []
     return { items, note: obj.note }
   } catch {
-    // JSON 解析失败：退化为按行解析中文名
-    return { items: [] }
+    // JSON 解析失败：说明模型没按要求返回结构化结果。
+    // 这里不静默吞掉——把原文作为 note 带出去，前端才能提示
+    // 「模型返回了非预期的格式」，而不是误报成「图中没有鸟」。
+    return { items: [], note: '__PARSE_FAILED__', raw: s.slice(0, 300) }
   }
 }
 
@@ -489,6 +493,30 @@ const MOONSHOT_FALLBACKS = ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed', 'kimi-k3
 function fixedParams(provider: ProviderId, model: string): { temperature?: number } {
   if (provider === 'moonshot' && /^kimi-k3/i.test(model)) return {}
   return { temperature: 0.1 }
+}
+
+/**
+ * Kimi K3 系列的推理内容（reasoning_content）会占用 max_tokens 配额。
+ *
+ * 踩过的坑：max_tokens=900 时，模型还没输出正文就被自己的思考过程截断，
+ * 返回 content 为空字符串，前端于是显示「没有在照片中识别出鸟类」——
+ * 看起来像模型不认识，其实是被 max_tokens 卡住了。
+ *
+ * 解决：把 reasoning_effort 降到 "low"（少思考、多输出），
+ * 同时把 max_tokens 提到 2000 留足余量。
+ * 注意 max_tokens 设到 4000 时 Kimi 网关会偶发 502，2000 是稳定区间。
+ */
+function moonshotReasoningParams(provider: ProviderId, model: string): Record<string, unknown> {
+  if (provider === 'moonshot' && /^kimi-k3/i.test(model)) {
+    return { reasoning_effort: 'low' }
+  }
+  return {}
+}
+
+/** Kimi K3 系列需要更大的输出预算；其他服务商沿用 900 */
+function maxTokensFor(provider: ProviderId, model: string): number {
+  if (provider === 'moonshot' && /^kimi-k3/i.test(model)) return 2000
+  return 900
 }
 
 /** 计算候选模型列表：当前模型排第一，随后是降级链里不重复的项 */
@@ -520,7 +548,8 @@ async function callOpenAICompatible(
     const body = {
       model,
       ...fixedParams(config.provider, model),
-      max_tokens: 900,
+      ...moonshotReasoningParams(config.provider, model),
+      max_tokens: maxTokensFor(config.provider, model),
       messages: [
         {
           role: 'user',
@@ -568,11 +597,20 @@ async function callOpenAICompatible(
 
     const text: string = data?.choices?.[0]?.message?.content ?? ''
     if (!text) {
+      // 思考型模型（如 Kimi K3）可能把 max_tokens 全花在推理上，正文为空。
+      // 这种情况下换个模型往往能解决，走降级链继续试。
+      const finish = data?.choices?.[0]?.finish_reason
+      const reason =
+        finish === 'length'
+          ? `模型输出被截断（finish_reason=length），可能推理占用了全部额度`
+          : '模型没有返回内容'
       if (i < candidates.length - 1) {
-        failures.push(`${model}：模型没有返回内容`)
+        failures.push(`${model}：${reason}`)
         continue
       }
-      throw new Error('模型没有返回内容')
+      throw new Error(
+        `${reason}。可尝试在设置里换一个模型，或改用其他服务商（如智谱 glm-4.6v-flash）。`
+      )
     }
     return text
   }
@@ -794,6 +832,20 @@ export async function recognizeWithCloud(
       : await callOpenAICompatible(config, base64, signal)
 
   const parsed = parseModelText(text)
+
+  // 模型没按要求返回 JSON：这是「格式错误」，不是「图中没有鸟」，
+  // 必须区分开，否则用户会以为照片有问题而反复重试。
+  if (parsed.note === '__PARSE_FAILED__') {
+    throw new Error(
+      [
+        '模型没有按要求的 JSON 格式返回结果（这不是「图中没有鸟」）。',
+        `模型返回：${parsed.raw || '（空）'}`,
+        '常见原因：输出被 max_tokens 截断，或模型自行加了额外说明。',
+        '建议：在设置里换一个模型后再试。',
+      ].join('\n')
+    )
+  }
+
   const matches: CloudMatch[] = parsed.items
     .filter((x) => x && x.name)
     .slice(0, 3)
@@ -813,6 +865,7 @@ export async function recognizeWithCloud(
   return {
     matches,
     raw: text,
+    note: parsed.note,
     matchedCount: matches.filter((m) => m.birdId).length,
     elapsedMs: Math.round(performance.now() - start),
   }
