@@ -1273,6 +1273,12 @@ function CloudSettings({
               请完整复制，末尾 4 位是 id。
             </p>
           )}
+          {!apiKey.trim() && provider === 'moonshot' && (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-stone-400">
+              Kimi 密钥以 <code className="text-stone-500">sk-</code> 开头，与项目 ID 不同；
+              按量计费、无免费额度，识别一张图约几分钱。
+            </p>
+          )}
         </div>
       </div>
 

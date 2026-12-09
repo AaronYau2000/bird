@@ -77,12 +77,13 @@ export const PROVIDERS: ProviderPreset[] = [
   },
   {
     id: 'moonshot',
-    name: 'Moonshot Kimi',
+    name: 'Kimi（月之暗面）',
     baseUrl: 'https://api.moonshot.cn/v1',
-    model: 'moonshot-v1-8k-vision-preview',
+    model: 'kimi-k3.1-pro',
     protocol: 'openai',
     keyUrl: 'https://platform.moonshot.cn/console/api-keys',
-    note: '国内直连，纯中文场景友好',
+    note: '国内直连，1M 上下文，中文鸟类知识扎实；按 token 计费，无免费额度',
+    models: ['kimi-k3.1-pro', 'kimi-k3', 'kimi-k3.1-pro-highspeed'],
   },
   {
     id: 'deepseek',
@@ -205,6 +206,16 @@ export function validateApiKeyShape(provider: ProviderId, apiKey: string): strin
 
   if (provider === 'openai' && !key.startsWith('sk-')) {
     return 'OpenAI 的 API Key 通常以 sk- 开头，请确认复制完整。'
+  }
+
+  if (provider === 'moonshot') {
+    if (!key.startsWith('sk-')) {
+      return [
+        'Kimi 的 API Key 以「sk-」开头。',
+        '请到 https://platform.moonshot.cn/console/api-keys 新建并完整复制。',
+      ].join('\n')
+    }
+    if (key.length < 20) return 'Kimi API Key 长度异常，请确认没有漏复制。'
   }
 
   return null
@@ -465,12 +476,33 @@ function parseModelText(text: string): { items: RawBirdItem[]; note?: string } {
  */
 const ZHIPU_FALLBACKS = ['glm-4.6v-flash', 'glm-4.6v-flashx', 'glm-5.3-flash', 'glm-4.6v']
 
+/**
+ * Kimi 多模型降级链：K3 系列共用一套参数约束，互切无成本。
+ * 顺序按「性价比优先」排列（kimi-k3 比 k3.1-pro 便宜约 35%）。
+ */
+const MOONSHOT_FALLBACKS = ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed', 'kimi-k3']
+
+/**
+ * 有些服务商的参数是「固定值」，传别的值会直接报 400，只能不传。
+ * 例如 Kimi K3 系列：temperature 固定 1.0（默认即 1.0），不能改成 0.1 追求稳定。
+ */
+function fixedParams(provider: ProviderId, model: string): { temperature?: number } {
+  if (provider === 'moonshot' && /^kimi-k3/i.test(model)) return {}
+  return { temperature: 0.1 }
+}
+
 /** 计算候选模型列表：当前模型排第一，随后是降级链里不重复的项 */
 function modelCandidates(config: CloudConfig): string[] {
   const primary = config.model.trim()
-  if (config.provider !== 'zhipu') return [primary]
-  const rest = ZHIPU_FALLBACKS.filter((m) => m !== primary)
-  return [primary, ...rest]
+  if (config.provider === 'zhipu') {
+    const rest = ZHIPU_FALLBACKS.filter((m) => m !== primary)
+    return [primary, ...rest]
+  }
+  if (config.provider === 'moonshot') {
+    const rest = MOONSHOT_FALLBACKS.filter((m) => m !== primary)
+    return [primary, ...rest]
+  }
+  return [primary]
 }
 
 /** OpenAI 兼容协议（含智谱的模型自动降级） */
@@ -487,7 +519,7 @@ async function callOpenAICompatible(
     const model = candidates[i]
     const body = {
       model,
-      temperature: 0.1,
+      ...fixedParams(config.provider, model),
       max_tokens: 900,
       messages: [
         {
@@ -644,12 +676,45 @@ function isRetryableWithOtherModel(status: number, body: string): boolean {
   // 1305 模型过载、1302 速率限制、1113 该模型无额度 → 换模型有意义
   if (code === '1305' || code === '1302' || code === '1113') return true
   // 通用限流
-  return status === 429
+  if (status === 429) return true
+  // Kimi：模型迁移 / 下线时返回 model_not_found，换 K3 里另一个型号可以救回来
+  return /"code"\s*:\s*"model_not_found"/.test(body)
+}
+
+/**
+ * Kimi 的错误体是 OpenAI 风格：{"error":{"type":"invalid_request_error","message":"..."}}。
+ * 把最常见的几类翻译成人话，尤其是「余额不足」和「参数被固定值拒绝」，
+ * 这两类原始报错对普通用户完全不可读。
+ */
+function explainMoonshotError(status: number, body: string): string | null {
+  const short = body.slice(0, 260).replace(/\s+/g, ' ')
+  if (/insufficient|balance|quota|欠费|余额/i.test(body)) {
+    return [
+      'Kimi 账户余额不足（按量计费，无免费额度）。',
+      '解决方式：到 https://platform.moonshot.cn/console/info 充值，',
+      '或先在设置里切换到智谱的免费模型 glm-4.6v-flash。',
+    ].join('\n')
+  }
+  if (/temperature|top_p|fixed|固定值/i.test(body) && status === 400) {
+    return `Kimi K3 系列部分参数为固定值，不能自定义（如 temperature 固定 1.0）。${short}`
+  }
+  if (/model_not_found|model_not_exist|不存在/i.test(body)) {
+    return `Kimi 模型名不存在或已下线。当前可用视觉模型：kimi-k3.1-pro / kimi-k3 / kimi-k3.1-pro-highspeed。${short}`
+  }
+  if (status === 401 || status === 403) {
+    return 'Kimi 鉴权失败，API Key 可能无效、已被删除或未开通对应模型权限。'
+  }
+  if (/rate_limit/i.test(body) || status === 429) {
+    return 'Kimi 请求过于频繁（429），请隔几秒重试；并发上限可在控制台查看。'
+  }
+  return null
 }
 
 function explainHttpError(status: number, body: string): string {
   const zhipu = explainZhipuError(status, body)
   if (zhipu) return zhipu
+  const moonshot = explainMoonshotError(status, body)
+  if (moonshot) return moonshot
   const short = body.slice(0, 200).replace(/\s+/g, ' ')
   switch (status) {
     case 401:
@@ -686,13 +751,20 @@ export function explainNetworkError(provider: ProviderId, e: unknown): string {
     PROVIDERS.find((p) => p.id === provider)?.baseUrl.replace(/^https?:\/\//, '').split('/')[0] ??
     '服务商'
 
+  const keyTip =
+    provider === 'zhipu'
+      ? '④ 密钥格式错误：智谱的 Key 应为 id.secret 两段格式，末尾 4 位是 id。'
+      : provider === 'moonshot'
+        ? '④ 密钥格式错误：Kimi 的 Key 以 sk- 开头，注意别把控制台里的项目 ID 当成 Key。'
+        : '④ 密钥格式错误：确认完整复制了 Key，没有多余空格或换行。'
+
   return [
     `无法连接到 ${host}（浏览器网络层失败，未收到任何 HTTP 响应）。`,
     '常见原因：',
     '① 网络/代理问题：确认能正常访问该服务商的网站；',
     '② HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
     '③ 跨域被拒：服务商未对本站域名开放 CORS；',
-    '④ 密钥格式错误：如智谱的 Key 应为 id.secret 两段格式，末尾 4 位是 id。',
+    keyTip,
     '排查建议：先点「测试连接」，若仍失败，请用同一个 Key 在服务商官网的在线对话里验证密钥是否有效。',
   ].join('\n')
 }
@@ -793,7 +865,7 @@ export async function testCloudConfig(config: CloudConfig): Promise<string> {
       // 降级成功时明确告诉用户实际用的是哪个模型
       return i === 0
         ? '连接成功，模型可用'
-        : `连接成功，但 ${candidates[0]} 不可用（限流或额度不足），已自动改用 ${model}`
+        : `连接成功，但 ${candidates[0]} 不可用，已自动改用 ${model}`
     }
     throw new Error(`所有可用模型都不可用：\n${failures.join('\n')}`)
   } catch (e) {
@@ -801,7 +873,10 @@ export async function testCloudConfig(config: CloudConfig): Promise<string> {
       throw new Error('连接超时（30 秒），请检查网络或服务商状态')
     }
     // 已经翻译好的业务错误直接透出，不要再套一层网络文案
-    if (e instanceof Error && /^[^\n]*(智谱|模型|API Key|接口|图片过大|请求|连接成功)/.test(e.message)) {
+    if (
+      e instanceof Error &&
+      /^[^\n]*(智谱|Kimi|模型|API Key|接口|图片过大|请求|连接成功|账户余额|鉴权)/.test(e.message)
+    ) {
       throw e
     }
     throw new Error(explainNetworkError(config.provider, e))
