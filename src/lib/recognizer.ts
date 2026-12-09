@@ -380,7 +380,7 @@ const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
  *    直接会出现「图片加载失败」或上传后一片空白。
  *  - 在前端就转成 JPEG，后续预览、缩略图、云端识别全都只面对一种格式。
  *
- * 已经��安全格式的文件原样返回，避免无谓的重编码损耗。
+ * 已经是安全格式的文件原样返回，避免无谓的重编码损耗。
  */
 export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<File> {
   if (SAFE_IMAGE_TYPES.includes(file.type)) return file

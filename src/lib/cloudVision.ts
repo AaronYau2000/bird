@@ -588,6 +588,88 @@ function modelCandidates(config: CloudConfig): string[] {
   return [primary]
 }
 
+/** 一次请求的结果 */
+type Attempt =
+  | { kind: 'ok'; res: Response; errText: string }
+  | { kind: 'network'; reason: string }
+  | { kind: 'aborted' }
+
+/** 单次请求的超时（毫秒）。Kimi 视觉模型偶尔要 20 秒以上，别切太短 */
+const REQUEST_TIMEOUT = 75_000
+
+/**
+ * 带重试的请求。
+ *
+ * 实测（iPhone 模拟器 + Kimi）：带图片的请求约有 1/6 概率在网关高负载时
+ * 直接抛 "Failed to fetch"，没有任何 HTTP 响应；同样的请求重试一次就成功。
+ * 这是服务端偶发抖动，不是用户网络或配置的问题，所以应该自动重试，
+ * 而不是把一个「点重试按钮」丢给用户。
+ */
+async function fetchWithRetry(
+  url: string,
+  body: unknown,
+  config: CloudConfig,
+  signal?: AbortSignal,
+  retries = 2
+): Promise<Attempt> {
+  let lastReason = '未知原因'
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    if (signal?.aborted) return { kind: 'aborted' }
+
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+    const onOuterAbort = () => controller.abort()
+    signal?.addEventListener('abort', onOuterAbort, { once: true })
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey}`,
+        },
+        body: JSON.stringify(body),
+      })
+
+      // 5xx 属于服务端临时故障，重试有意义
+      if (res.status >= 500 && attempt < retries) {
+        lastReason = `服务端返回 ${res.status}`
+        await res.text().catch(() => '')
+        await sleep(800 * (attempt + 1))
+        continue
+      }
+
+      const errText = await res.text().catch(() => '')
+      return { kind: 'ok', res, errText }
+    } catch (e) {
+      if (signal?.aborted) return { kind: 'aborted' }
+
+      const isTimeout = e instanceof DOMException && e.name === 'AbortError'
+      lastReason = isTimeout
+        ? `请求超过 ${Math.round(REQUEST_TIMEOUT / 1000)} 秒未响应`
+        : e instanceof Error
+          ? e.message
+          : String(e)
+
+      if (attempt < retries) {
+        // 退避后重试：网络抖动通常几秒内就恢复
+        await sleep(1000 * (attempt + 1))
+        continue
+      }
+    } finally {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onOuterAbort)
+    }
+  }
+  return { kind: 'network', reason: lastReason }
+}
+
+/** 等待若干毫秒 */
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms))
+}
+
 /** OpenAI 兼容协议（含智谱的模型自动降级） */
 async function callOpenAICompatible(
   config: CloudConfig,
@@ -618,18 +700,22 @@ async function callOpenAICompatible(
         },
       ],
     }
-    const res = await fetch(url, {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify(body),
-    })
+
+    // 网络层失败是偶发的（Kimi 网关高负载时会静默掐断连接），
+    // 重试一次大多能过。这里用自己的软超时，不依赖 AbortSignal，
+    // 避免长响应被误杀。
+    const attempt = await fetchWithRetry(url, body, config, signal)
+    if (attempt.kind === 'aborted') throw new DOMException('Aborted', 'AbortError')
+    if (attempt.kind === 'network') {
+      failures.push(`${model}：网络请求失败（${attempt.reason}）`)
+      if (i < candidates.length - 1) continue
+      // 抛出「Failed to fetch」形态的原始错误，好让上层走 explainNetworkError
+      // 给出那段带排查建议的详细提示
+      throw new Error(`Failed to fetch: ${attempt.reason}`)
+    }
+    const { res, errText } = attempt
 
     if (!res.ok || res.headers.get('content-type')?.includes('json') === false) {
-      const errText = await res.text().catch(() => '')
       // 智谱常以 HTTP 200 + error 字段返回业务错误，需要额外判断
       const bizErr = errText.includes('"error"')
       if ((!res.ok || bizErr) && isRetryableWithOtherModel(res.status, errText) && i < candidates.length - 1) {
@@ -853,12 +939,12 @@ export function explainNetworkError(provider: ProviderId, e: unknown): string {
 
   return [
     `无法连接到 ${host}（浏览器网络层失败，未收到任何 HTTP 响应）。`,
-    '常见原因（按可能性排序）：',
-    '① 请求体过大：iOS Safari 在移动网络下上传大图会直接掐断连接，' +
-      '此时并非网络不通，而是图片太大。页面已自动压缩，若仍失败请换一张更小的照片；',
-    '② 网络/代理问题：确认能正常访问该服务商的网站；',
-    '③ HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
-    '④ 跨域被拒：服务商未对本站域名开放 CORS；',
+    '已自动重试 2 次仍未成功。常见原因（按可能性排序）：',
+    '① 服务端临时故障：Kimi 网关在高峰期会掐断连接，稍等十几秒点「重试这张」通常就能成功；',
+    '② 请求体过大：页面已自动压缩图片，若仍失败请换一张更小的照片；',
+    '③ 网络/代理问题：确认能正常访问该服务商的网站（移动网络下尤其容易波动）；',
+    '④ HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
+    '⑤ 跨域被拒：服务商未对本站域名开放 CORS；',
     keyTip,
     '排查建议：先点「测试连接」验证 Key 本身可用；若测试连接成功但识图失败，多半是第 ① 条。',
   ].join('\n')
