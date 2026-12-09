@@ -65,12 +65,13 @@ export const PROVIDERS: ProviderPreset[] = [
     model: 'glm-4.6v',
     protocol: 'openai',
     keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
-    note: '国内直连；glm-4.6v-flash 免费可用',
+    note: '国内直连；glm-4.6v-flash 免费，充值后可用 glm-5.3-flash',
     models: [
-      'glm-4.6v',
       'glm-4.6v-flash',
-      'glm-4.1v-thinking-flash',
+      'glm-4.6v-flashx',
       'glm-5.3-flash',
+      'glm-4.6v',
+      'glm-5.3-flashx',
       'glm-5v-turbo',
     ],
   },
@@ -460,9 +461,9 @@ function parseModelText(text: string): { items: RawBirdItem[]; note?: string } {
 
 /**
  * 智谱多模型降级链：某个模型限流 / 没额度时自动尝试下一个。
- * 顺序按「免费优先、能力从高到低」排列。
+ * 顺序按「便宜优先、能力递增」排列。
  */
-const ZHIPU_FALLBACKS = ['glm-4.6v-flash', 'glm-4.6v-flashx', 'glm-4.6v']
+const ZHIPU_FALLBACKS = ['glm-4.6v-flash', 'glm-4.6v-flashx', 'glm-5.3-flash', 'glm-4.6v']
 
 /** 计算候选模型列表：当前模型排第一，随后是降级链里不重复的项 */
 function modelCandidates(config: CloudConfig): string[] {
@@ -613,10 +614,16 @@ function explainZhipuError(status: number, body: string): string | null {
         '  · 改用免费模型 glm-4.6v-flash',
         '  · 到智谱控制台充值或领取资源包',
       ].join('\n')
+    case '1302':
+      return [
+        '请求过于频繁，触发了智谱的速率限制（1302）。',
+        '请等几秒再试；免费模型在高峰期限制较严。',
+      ].join('\n')
     case '1305':
       return [
-        '该模型当前访问量过大，被智谱限流（免费模型高峰期常见）。',
-        '建议：稍等几十秒重试，或把模型换成 glm-4.6v-flashx。',
+        '该模型当前访问量过大（1305），免费模型高峰期常见。',
+        '系统已尝试自动切换其他模型；若仍失败，稍等几十秒再试。',
+        '频繁遇到的话，充值后付费模型基本不会限流。',
       ].join('\n')
     case '1211':
       return '模型代码不存在。请检查模型名是否拼写正确（智谱当前视觉模型为 glm-4.6v / glm-4.6v-flash）。'
@@ -634,8 +641,8 @@ function explainZhipuError(status: number, body: string): string | null {
 /** 这些错误属于「换个模型可能就好了」，值得自动降级重试 */
 function isRetryableWithOtherModel(status: number, body: string): boolean {
   const code = zhipuErrorCode(body)
-  // 1305 限流、1113 该模型无额度 → 换模型有意义
-  if (code === '1305' || code === '1113') return true
+  // 1305 模型过载、1302 速率限制、1113 该模型无额度 → 换模型有意义
+  if (code === '1305' || code === '1302' || code === '1113') return true
   // 通用限流
   return status === 429
 }
