@@ -1,14 +1,170 @@
 [
-  { "file": "cover-sz-bay-mangrove.jpg", "cn": "深圳湾红树林湿地", "en": "Shenzhen Bay mangrove wetland", "desc": "coastal mangrove forest with tidal mudflats and wading birds at sunrise" },
-  { "file": "cover-sz-bay-park.jpg", "cn": "深圳湾滨海公园", "en": "Shenzhen Bay coastal park", "desc": "coastal park boardwalk along a wide bay with distant city skyline and birds" },
-  { "file": "cover-sz-wutong.jpg", "cn": "梧桐山郊野公园", "en": "Wutong Mountain nature park", "desc": "lush subtropical evergreen forest with a mountain trail and birds perched on branches" },
-  { "file": "cover-sz-futian-wetland.jpg", "cn": "华侨城湿地公园", "en": "OCT wetland park", "desc": "urban wetland park with a calm lake, reed beds and a wooden boardwalk" },
-  { "file": "cover-sz-tianxin.jpg", "cn": "梧桐山天文台", "en": "Wutong Mountain observatory ridge", "desc": "open mountain ridge with scrub vegetation and a raptor soaring in a blue sky" },
-  { "file": "cover-sz-dapeng.jpg", "cn": "大鹏半岛海岸", "en": "Dapeng Peninsula coast", "desc": "rugged coastal cliffs with green farmland and a sea hawk flying overhead" },
-  { "file": "cover-hk-mai-po.jpg", "cn": "米埔湿地", "en": "Mai Po wetlands Hong Kong", "desc": "tidal mangrove wetland with fish ponds and herons wading in shallow water" },
-  { "file": "cover-hk-tai-po.jpg", "cn": "大埔次生林", "en": "Tai Po secondary woodland Hong Kong", "desc": "dense green secondary woodland with a small kingfisher on a stream" },
-  { "file": "cover-hk-hong-kong-park.jpg", "cn": "香港公园", "en": "Hong Kong Park", "desc": "city park lake with green trees, a magpie robin and high rise buildings behind" },
-  { "file": "cover-hk-sai-kung.jpg", "cn": "西贡郊野", "en": "Sai Kung countryside Hong Kong", "desc": "hilly secondary forest with a flycatcher on a branch and dense green foliage" },
-  { "file": "cover-hk-tuen-lung.jpg", "cn": "屯门河涌", "en": "Tuen Lung riverine wetland Hong Kong", "desc": "tropical river channel with green banks, egrets and reeds" },
-  { "file": "cover-hk-lamma.jpg", "cn": "南丫岛村落", "en": "Lamma Island village Hong Kong", "desc": "quiet island village with vegetable plots, an old house and a brown dove" }
+  {
+    "file": "cover-sz-bay-mangrove.jpg",
+    "cn": "深圳湾红树林湿地",
+    "en": "Shenzhen Bay mangrove wetland",
+    "desc": "coastal mangrove forest with tidal mudflats and wading birds at sunrise"
+  },
+  {
+    "file": "cover-sz-bay-park.jpg",
+    "cn": "深圳湾滨海公园",
+    "en": "Shenzhen Bay coastal park",
+    "desc": "coastal park boardwalk along a wide bay with distant city skyline and birds"
+  },
+  {
+    "file": "cover-sz-wutong.jpg",
+    "cn": "梧桐山郊野公园",
+    "en": "Wutong Mountain nature park",
+    "desc": "lush subtropical evergreen forest with a mountain trail and birds perched on branches"
+  },
+  {
+    "file": "cover-sz-futian-wetland.jpg",
+    "cn": "华侨城湿地公园",
+    "en": "OCT wetland park",
+    "desc": "urban wetland park with a calm lake, reed beds and a wooden boardwalk"
+  },
+  {
+    "file": "cover-sz-tianxin.jpg",
+    "cn": "梧桐山天文台",
+    "en": "Wutong Mountain observatory ridge",
+    "desc": "open mountain ridge with scrub vegetation and a raptor soaring in a blue sky"
+  },
+  {
+    "file": "cover-sz-dapeng.jpg",
+    "cn": "大鹏半岛海岸",
+    "en": "Dapeng Peninsula coast",
+    "desc": "rugged coastal cliffs with green farmland and a sea hawk flying overhead"
+  },
+  {
+    "file": "cover-hk-mai-po.jpg",
+    "cn": "米埔湿地",
+    "en": "Mai Po wetlands Hong Kong",
+    "desc": "tidal mangrove wetland with fish ponds and herons wading in shallow water"
+  },
+  {
+    "file": "cover-hk-tai-po.jpg",
+    "cn": "大埔次生林",
+    "en": "Tai Po secondary woodland Hong Kong",
+    "desc": "dense green secondary woodland with a small kingfisher on a stream"
+  },
+  {
+    "file": "cover-hk-hong-kong-park.jpg",
+    "cn": "香港公园",
+    "en": "Hong Kong Park",
+    "desc": "city park lake with green trees, a magpie robin and high rise buildings behind"
+  },
+  {
+    "file": "cover-hk-sai-kung.jpg",
+    "cn": "西贡郊野",
+    "en": "Sai Kung countryside Hong Kong",
+    "desc": "hilly secondary forest with a flycatcher on a branch and dense green foliage"
+  },
+  {
+    "file": "cover-hk-tuen-lung.jpg",
+    "cn": "屯门河涌",
+    "en": "Tuen Lung riverine wetland Hong Kong",
+    "desc": "tropical river channel with green banks, egrets and reeds"
+  },
+  {
+    "file": "cover-hk-lamma.jpg",
+    "cn": "南丫岛村落",
+    "en": "Lamma Island village Hong Kong",
+    "desc": "quiet island village with vegetable plots, an old house and a brown dove"
+  },
+  {
+    "file": "cover-sz-mangrove-park.jpg",
+    "cn": "深圳红树林海滨生态公园",
+    "en": "深圳红树林海滨生态公园",
+    "desc": "wooden boardwalk along mangrove forest edge at Shenzhen Bay, egrets and cormorants on mudflat, city skyline distant, soft morning light"
+  },
+  {
+    "file": "cover-sz-wutong-mountain.jpg",
+    "cn": "梧桐山风景区",
+    "en": "梧桐山风景区",
+    "desc": "subtropical evergreen forest mountain trail in southern China, misty creek valley, lush green canopy, morning sunlight rays"
+  },
+  {
+    "file": "cover-sz-dawanshan.jpg",
+    "cn": "大望山 · 东湖公园",
+    "en": "大望山 · 东湖公园",
+    "desc": "quiet reservoir park in Shenzhen with secondary forest and calm water, walking trail along shore, green hills"
+  },
+  {
+    "file": "cover-sz-yantian.jpg",
+    "cn": "盐田港 · 大梅沙海岸",
+    "en": "盐田港 · 大梅沙海岸",
+    "desc": "rocky coastal shoreline with reef and sandy beach in eastern Shenzhen, waves crashing, seabirds on rocks"
+  },
+  {
+    "file": "cover-sz-baguang.jpg",
+    "cn": "坝光银叶树湿地园",
+    "en": "坝光银叶树湿地园",
+    "desc": "ancient heritiera mangrove forest with huge buttress roots on tidal mudflat, egrets perched on branches, eastern Shenzhen"
+  },
+  {
+    "file": "cover-sz-xichong.jpg",
+    "cn": "西涌海岸",
+    "en": "西涌海岸",
+    "desc": "long sandy beach with coastal windbreak forest in southern China, blue sea, waves, distant headland"
+  },
+  {
+    "file": "cover-sz-longgang-wetland.jpg",
+    "cn": "龙岗河湿地公园",
+    "en": "龙岗河湿地公园",
+    "desc": "urban riverside wetland park with greenway path along shallow river, reeds and egrets, modern city buildings"
+  },
+  {
+    "file": "cover-hk-mai-po-2.jpg",
+    "cn": "米埔自然保护区观鸟屋",
+    "en": "米埔自然保护区观鸟屋",
+    "desc": "traditional gei wai shrimp pond in Mai Po Hong Kong, birdwatching hide over water, flocks of waders on mudflat, reeds"
+  },
+  {
+    "file": "cover-hk-tai-po-kau.jpg",
+    "cn": "大埔滘自然护理区",
+    "en": "大埔滘自然护理区",
+    "desc": "mature subtropical secondary forest trail in Hong Kong Tai Po Kau, dense green canopy, filtered sunlight on path"
+  },
+  {
+    "file": "cover-hk-tai-mo-shan.jpg",
+    "cn": "大帽山 · 荃锦坳",
+    "en": "大帽山 · 荃锦坳",
+    "desc": "highland grassland and shrub on Tai Mo Shan Hong Kong highest peak, rolling green hills, mist and clouds"
+  },
+  {
+    "file": "cover-hk-tai-o.jpg",
+    "cn": "大澳 · 东涌湾",
+    "en": "大澳 · 东涌湾",
+    "desc": "stilt houses over tidal water in Tai O fishing village Hong Kong, mangrove and mudflat, boats, mountains behind"
+  },
+  {
+    "file": "cover-hk-sai-kung-2.jpg",
+    "cn": "西贡 · 海下湾海岸公园",
+    "en": "西贡 · 海下湾海岸公园",
+    "desc": "clear shallow coastal water with coral reef in Hoi Ha Wan Hong Kong, rocky shore and coastal forest, small boat"
+  },
+  {
+    "file": "cover-hk-lung-tau.jpg",
+    "cn": "龙鼓滩 · 烂角咀",
+    "en": "龙鼓滩 · 烂角咀",
+    "desc": "wide tidal mudflat facing Pearl River estuary in Hong Kong, distant industrial skyline, overcast winter light"
+  },
+  {
+    "file": "cover-hk-kowloon-park.jpg",
+    "cn": "九龙公园",
+    "en": "九龙公园",
+    "desc": "urban park lake surrounded by dense trees in Kowloon Hong Kong, egret by the water, city buildings behind"
+  },
+  {
+    "file": "cover-hk-tam-mai.jpg",
+    "cn": "大埔 · 船湾淡水湖",
+    "en": "大埔 · 船湾淡水湖",
+    "desc": "large reservoir lake with wooded shoreline in Hong Kong Plover Cove, dam and green hills, calm blue water"
+  },
+  {
+    "file": "cover-hk-tung-chung.jpg",
+    "cn": "东涌 · 侯王庙滩涂",
+    "en": "东涌 · 侯王庙滩涂",
+    "desc": "tidal mudflat with mangrove edge near Tung Chung Hong Kong, airport distant, cloudy sky"
+  }
 ]

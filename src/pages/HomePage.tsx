@@ -35,7 +35,7 @@ const FEATURES = [
     to: '/identify',
     icon: Sparkles,
     title: 'AI 识鸟',
-    desc: '上传照片，浏览器本地运行 MobileNetV2 模型识别鸟种并给出相似度，照片不上传服务器。',
+    desc: '接入视觉大模型识别，能认出具体鸟种并说明判断依据；未配置密钥时回退到浏览器本地模型。',
     cta: '上传照片',
     color: 'from-violet-500/10 to-violet-500/0',
     iconBg: 'bg-violet-100 text-violet-700',

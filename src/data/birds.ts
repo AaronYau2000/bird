@@ -2,6 +2,8 @@ import type { Bird } from './types'
 import { BIRDS_WATER } from './birds-water'
 import { BIRDS_MORE } from './birds-more'
 import { BIRDS_MISC } from './birds-misc'
+import { BIRDS_EXTRA_1 } from './birds-extra'
+import { BIRDS_EXTRA_2 } from './birds-extra2'
 
 /**
  * 深圳与香港地区常见 / 有代表性鸟种图鉴。
@@ -269,7 +271,14 @@ const BASE: Bird[] = [
   },
 ]
 
-const ALL: Bird[] = [...BASE, ...BIRDS_WATER, ...BIRDS_MORE, ...BIRDS_MISC]
+const ALL: Bird[] = [
+  ...BASE,
+  ...BIRDS_WATER,
+  ...BIRDS_MORE,
+  ...BIRDS_MISC,
+  ...BIRDS_EXTRA_1,
+  ...BIRDS_EXTRA_2,
+]
 
 const seen = new Set<string>()
 export const BIRDS: Bird[] = ALL.filter((b) => {

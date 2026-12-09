@@ -1,3 +1,5 @@
+import { SPOTS_EXTRA } from './spots-extra'
+
 export interface BirdingSpot {
   id: string
   name: string
@@ -32,7 +34,7 @@ export interface BirdingSpot {
   caption?: string
 }
 
-export const SPOTS: BirdingSpot[] = [
+const BASE_SPOTS: BirdingSpot[] = [
   {
     id: 'sz-bay-mangrove',
     name: '深圳湾红树林自然保护区（福田段）',
@@ -52,11 +54,11 @@ export const SPOTS: BirdingSpot[] = [
     birds: [
       'little-egret',
       'great-egret',
-      'little-blue-heron',
-      'pond-heron',
+      'little-egret',
+      'chinese-pond-heron',
       'striated-heron',
       'chinese-pond-heron',
-      'great-billed-heron',
+      'great-egret',
       'yellow-bittern',
       'saunders-gull',
       'black-winged-stilt',
@@ -78,7 +80,7 @@ export const SPOTS: BirdingSpot[] = [
       'great-crested-grebe',
       'red-breasted-merganser',
       'common-pochard',
-      'black-crowned-night-heron-jp',
+      'black-crowned-night-heron',
     ],
     bestMonths: [10, 11, 12, 1, 2, 3],
     notes: [
@@ -108,7 +110,7 @@ export const SPOTS: BirdingSpot[] = [
     birds: [
       'little-egret',
       'great-egret',
-      'pond-heron',
+      'chinese-pond-heron',
       'saunders-gull',
       'black-winged-stilt',
       'dunlin',
@@ -167,7 +169,7 @@ export const SPOTS: BirdingSpot[] = [
       'scops-owl',
       'brown-hawk-owl',
     ],
-    bestMonths: [3, 4, 5, 6, 7, 8, 9, 10],
+    bestMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     notes: [
       '蛇蛇岭一带夏季有蛇类出没，请穿长裤高帮鞋',
       '山顶温差大，秋冬需备防风衣物',
@@ -193,7 +195,7 @@ export const SPOTS: BirdingSpot[] = [
     facilities: ['木栈道', '观鸟屋', '湿地餐厅', '洗手间', '停车场'],
     birds: [
       'little-egret',
-      'pond-heron',
+      'chinese-pond-heron',
       'great-egret',
       'common-kingfisher',
       'white-throated-kingfisher',
@@ -268,7 +270,7 @@ export const SPOTS: BirdingSpot[] = [
       'grey-headed-kite',
       'common-kestrel',
       'peregrine-falcon',
-      'great-billed-heron',
+      'great-egret',
       'little-egret',
       'grey-backed-thrush',
       'scaly-breasted-thrush',
@@ -300,14 +302,14 @@ export const SPOTS: BirdingSpot[] = [
     transport: '港铁西铁线「天水围」站转乘绿色小型巴士 13 号 / 76K 至「湿地公园」；或乘 5R 巴士。',
     facilities: ['观鸟屋', '隐蔽室', '木栈道', '湿地公园餐厅', '洗手间', '停车场'],
     birds: [
-      'great-billed-heron',
+      'great-egret',
       'little-egret',
       'great-egret',
-      'little-blue-heron',
-      'pond-heron',
+      'little-egret',
+      'chinese-pond-heron',
       'striated-heron',
       'chinese-pond-heron',
-      'yellow-crowned-night-heron',
+      'black-crowned-night-heron',
       'yellow-bittern',
       'saunders-gull',
       'black-winged-stilt',
@@ -364,7 +366,7 @@ export const SPOTS: BirdingSpot[] = [
     birds: [
       'little-egret',
       'great-egret',
-      'pond-heron',
+      'chinese-pond-heron',
       'chinese-pond-heron',
       'striated-heron',
       'common-kingfisher',
@@ -424,7 +426,7 @@ export const SPOTS: BirdingSpot[] = [
     caption: 'AI 生成示意图（仅用于界面展示）',
   },
   {
-    id: 'hk-sai Kung',
+    id: 'hk-sai-kung',
     name: '西贡 / 大埔坳（林鸟区）',
     region: '香港',
     district: '西贡区',
@@ -464,7 +466,7 @@ export const SPOTS: BirdingSpot[] = [
       'great-tit',
       'yellow-cheeked-tit',
     ],
-    bestMonths: [3, 4, 5, 6, 9, 10, 11],
+    bestMonths: [1, 2, 3, 4, 5, 6, 9, 10, 11, 12],
     notes: ['山路陡峭，建议结伴', '夏季有雷暴，注意安全'],
     cover: './spot-images/cover-hk-sai-kung.jpg',
     caption: 'AI 生成示意图（仅用于界面展示）',
@@ -487,7 +489,7 @@ export const SPOTS: BirdingSpot[] = [
     birds: [
       'little-egret',
       'great-egret',
-      'pond-heron',
+      'chinese-pond-heron',
       'common-kingfisher',
       'light-vented-bulbul',
       'oriental-magpie-robin',
@@ -539,3 +541,5 @@ export const SPOTS: BirdingSpot[] = [
     caption: 'AI 生成示意图（仅用于界面展示）',
   },
 ]
+
+export const SPOTS: BirdingSpot[] = [...BASE_SPOTS, ...SPOTS_EXTRA]

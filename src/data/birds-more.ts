@@ -539,7 +539,7 @@ export const BIRDS_MORE: Bird[] = [
   },
   {
     id: 'white-rumped-shama',
-    name: '棕背伯劳',
+    name: '白腰鹊鸲',
     scientific: 'Copsychus malabaricus',
     english: 'White-rumped Shama',
     family: '鹟科 Muscicapidae',
@@ -1015,7 +1015,7 @@ export const BIRDS_MORE: Bird[] = [
   },
   {
     id: 'common-myna',
-    name: '八哥',
+    name: '家八哥',
     scientific: 'Acridotheres tristis',
     english: 'Common Myna',
     family: '椋鸟科 Sturnidae',

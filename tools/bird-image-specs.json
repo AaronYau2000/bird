@@ -826,5 +826,611 @@
     "cn": "信天翁",
     "en": "Laysan Albatross Diomedea immutabilis",
     "desc": "large seabird with very long narrow wings gliding over the ocean"
+  },
+  {
+    "file": "asian-brown-flycatcher.jpg",
+    "cn": "北灰鹟",
+    "en": "Asian Brown Flycatcher (Muscicapa dauurica)",
+    "desc": "dull grey-brown flycatcher with broad flat bill and pale eye-ring, perched upright"
+  },
+  {
+    "file": "asian-house-martin.jpg",
+    "cn": "白腹毛脚燕",
+    "en": "Asian House Martin (Delichon dasypus)",
+    "desc": "martin with blue-black upperparts, pure white underparts and white rump"
+  },
+  {
+    "file": "asiatic-paradise-flycatcher.jpg",
+    "cn": "寿带鸟",
+    "en": "Indian Paradise Flycatcher (Terpsiphone paradisi)",
+    "desc": "white and rufous flycatcher male with two extremely long trailing tail ribbons"
+  },
+  {
+    "file": "bar-tailed-godwit.jpg",
+    "cn": "斑尾塍鹬",
+    "en": "Bar-tailed Godwit (Limosa lapponica)",
+    "desc": "godwit with slightly upturned bill, breeding plumage brick red underparts"
+  },
+  {
+    "file": "barn-swallow-hk.jpg",
+    "cn": "家燕",
+    "en": "Barn Swallow (Hirundo rustica)",
+    "desc": "dark blue swallow with chestnut red throat and deeply forked long tail"
+  },
+  {
+    "file": "barred-buttonquail.jpg",
+    "cn": "棕三趾鹑",
+    "en": "Barred Buttonquail (Turnix suscitator)",
+    "desc": "small quail-like ground bird with only three toes, chestnut chest, heavily mottled"
+  },
+  {
+    "file": "barred-rail.jpg",
+    "cn": "横斑田鸡",
+    "en": "Slaty-breasted Rail (Gallirallus striatus)",
+    "desc": "rail with blue grey head and breast, bold white barring on flanks, red bill and legs"
+  },
+  {
+    "file": "besra.jpg",
+    "cn": "松雀鹰",
+    "en": "Besra (Accipiter virgatus)",
+    "desc": "small forest hawk with chestnut streaked breast, barred tail, fast flight"
+  },
+  {
+    "file": "black-collared-starling.jpg",
+    "cn": "黑领椋鸟",
+    "en": "Black-collared Starling (Gracupica nigricollis)",
+    "desc": "large starling, white underparts with bold black collar, yellow bare eye-ring"
+  },
+  {
+    "file": "black-faced-bunting.jpg",
+    "cn": "黑脸噪鹛",
+    "en": "Masked Laughingthrush (Garrulax perspicillatus)",
+    "desc": "brownish laughingthrush with a broad black mask around the eye, long tail"
+  },
+  {
+    "file": "black-necked-grebe.jpg",
+    "cn": "黑颈䴙䴘",
+    "en": "Black-necked Grebe (Podiceps nigricollis)",
+    "desc": "grebe with black neck and golden fan-shaped ear tufts in breeding plumage"
+  },
+  {
+    "file": "black-tailed-godwit.jpg",
+    "cn": "黑尾塍鹬",
+    "en": "Black-tailed Godwit (Limosa limosa)",
+    "desc": "long-legged godwit with long straight bill, orange base, black and white tail in flight"
+  },
+  {
+    "file": "black-throated-laughingthrush.jpg",
+    "cn": "黑喉噪鹛",
+    "en": "Black-throated Laughingthrush (Pterorhinus chinensis)",
+    "desc": "brown laughingthrush with black throat and white cheek patch"
+  },
+  {
+    "file": "black-throated-sunbird.jpg",
+    "cn": "黑胸太阳鸟",
+    "en": "Black-throated Sunbird (Aethopyga saturata)",
+    "desc": "sunbird, male with blackish purple throat and breast, crimson back and long red tail"
+  },
+  {
+    "file": "blue-and-white-flycatcher.jpg",
+    "cn": "白腹蓝姬鹟",
+    "en": "Blue-and-white Flycatcher (Cyanoptila cyanomelana)",
+    "desc": "male deep blue above with pure white belly and blackish throat and breast sides"
+  },
+  {
+    "file": "booted-eagle.jpg",
+    "cn": "白腹隼雕",
+    "en": "Booted Eagle (Hieraaetus pennatus)",
+    "desc": "eagle with distinctive white square patch on leading edge of wing, pale and dark morphs"
+  },
+  {
+    "file": "chestnut-bulbul.jpg",
+    "cn": "栗耳鹎",
+    "en": "Brown-eared Bulbul (Hypsipetes amaurotis)",
+    "desc": "large grey-brown bulbul with chestnut-brown ear coverts, long tail"
+  },
+  {
+    "file": "chinese-francolin.jpg",
+    "cn": "中华鹧鸪",
+    "en": "Chinese Francolin (Francolinus pintadeanus)",
+    "desc": "ground partridge densely spotted black and white, bright rhythmic call"
+  },
+  {
+    "file": "cinnamon-bittern.jpg",
+    "cn": "紫背苇鳽",
+    "en": "Von Schrenck\\ (Ixobrychus eurhythmus)",
+    "desc": "small bittern, male with chestnut purple back, secretive in grassy marsh"
+  },
+  {
+    "file": "common-coot.jpg",
+    "cn": "白骨顶",
+    "en": "Eurasian Coot (Fulica atra)",
+    "desc": "slate black waterbird with pure white bill and frontal shield, lobed toes"
+  },
+  {
+    "file": "common-sandpiper.jpg",
+    "cn": "红脚鹬",
+    "en": "Common Redshank (Tringa totanus)",
+    "desc": "wader with bright orange-red long legs and orange-red bill base"
+  },
+  {
+    "file": "common-shelduck.jpg",
+    "cn": "翘鼻麻鸭",
+    "en": "Common Shelduck (Tadorna tadorna)",
+    "desc": "large duck with green head, white body, chestnut breast band and red bill"
+  },
+  {
+    "file": "common-snipe.jpg",
+    "cn": "扇尾沙锥",
+    "en": "Common Snipe (Gallinago gallinago)",
+    "desc": "snipe with extremely long straight bill and striped head, zigzag flight"
+  },
+  {
+    "file": "common-tailorbird-hk.jpg",
+    "cn": "长尾缝叶莺",
+    "en": "Common Tailorbird (Orthotomus sutorius)",
+    "desc": "small olive-green warbler with rufous crown and long upright cocked tail"
+  },
+  {
+    "file": "crested-bulbul.jpg",
+    "cn": "凤头鹎",
+    "en": "Red-whiskered Bulbul (Pycnonotus jocosus)",
+    "desc": "bulbul with tall black crest, red patch behind eye, white throat and red vent"
+  },
+  {
+    "file": "crested-serpent-eagle.jpg",
+    "cn": "蛇雕",
+    "en": "Crested Serpent Eagle (Spilornis cheela)",
+    "desc": "dark brown eagle with black and white crest, broad white band under wings in flight"
+  },
+  {
+    "file": "crimson-sunbird.jpg",
+    "cn": "黄腰太阳鸟",
+    "en": "Crimson Sunbird (Aethopyga siparaja)",
+    "desc": "sunbird, male brilliant crimson with iridescent blue-green throat, long central tail"
+  },
+  {
+    "file": "eastern-marsh-harrier.jpg",
+    "cn": "白腹鹞",
+    "en": "Eastern Marsh Harrier (Circus spilonotus)",
+    "desc": "large harrier with long narrow wings, pale head and greyish upperparts, low over marsh"
+  },
+  {
+    "file": "eurasian-curlew.jpg",
+    "cn": "白腰杓鹬",
+    "en": "Eurasian Curlew (Numenius arquata)",
+    "desc": "huge shorebird with very long down-curved bill, brown streaked plumage, white rump"
+  },
+  {
+    "file": "eurasian-hobby.jpg",
+    "cn": "燕隼",
+    "en": "Eurasian Hobby (Falco subbuteo)",
+    "desc": "slim falcon with white breast heavily streaked, chestnut thigh and undertail, long pointed wings"
+  },
+  {
+    "file": "eurasian-wigeon.jpg",
+    "cn": "赤颈鸭",
+    "en": "Eurasian Wigeon (Mareca penelope)",
+    "desc": "dabbling duck, male with chestnut head and creamy yellow forehead, grey body"
+  },
+  {
+    "file": "far-eastern-curlew.jpg",
+    "cn": "大杓鹬",
+    "en": "Far Eastern Curlew (Numenius madagascariensis)",
+    "desc": "largest shorebird with extremely long decurved bill, heavy brown streaking"
+  },
+  {
+    "file": "ferruginous-duck.jpg",
+    "cn": "白眼潜鸭",
+    "en": "Ferruginous Duck (Aythya nyroca)",
+    "desc": "diving duck with rich chestnut plumage, pure white undertail, pale yellow eye"
+  },
+  {
+    "file": "fork-tailed-sunbird.jpg",
+    "cn": "叉尾太阳鸟",
+    "en": "Fork-tailed Sunbird (Aethopyga christinae)",
+    "desc": "tiny sunbird, male metallic green with dark red throat and long forked tail"
+  },
+  {
+    "file": "gadwall.jpg",
+    "cn": "赤膀鸭",
+    "en": "Gadwall (Mareca strepera)",
+    "desc": "drab grey-brown dabbling duck with chestnut wing patch, black rear end"
+  },
+  {
+    "file": "garganey.jpg",
+    "cn": "白眉鸭",
+    "en": "Garganey (Spatula querquedula)",
+    "desc": "small dabbling duck, male with striking white supercilium and brown head"
+  },
+  {
+    "file": "golden-headed-cisticola.jpg",
+    "cn": "金头扇尾莺",
+    "en": "Golden-headed Cisticola (Cisticola exilis)",
+    "desc": "tiny warbler with golden orange head in breeding plumage, streaked brown back, short tail"
+  },
+  {
+    "file": "great-bittern.jpg",
+    "cn": "大麻鳽",
+    "en": "Great Bittern (Botaurus stellaris)",
+    "desc": "large brown and buff heron with bold streaks, standing frozen at reedbed edge"
+  },
+  {
+    "file": "great-knot.jpg",
+    "cn": "红腹滨鹬",
+    "en": "Great Knot (Calidris canutus)",
+    "desc": "plump sandpiper with straight bill, breeding plumage orange-red underparts"
+  },
+  {
+    "file": "greater-coucal.jpg",
+    "cn": "褐翅鸦鹃",
+    "en": "Greater Coucal (Centropus sinensis)",
+    "desc": "large black cuckoo with chestnut wings and long broad tail, low clumsy flight"
+  },
+  {
+    "file": "greater-necklaced-laughingthrush.jpg",
+    "cn": "黑领噪鹛",
+    "en": "Greater Necklaced Laughingthrush (Pterorhinus pectoralis)",
+    "desc": "brown laughingthrush with white supercilium and black speckled necklace on chest"
+  },
+  {
+    "file": "greater-sand-plover.jpg",
+    "cn": "铁嘴沙鸻",
+    "en": "Greater Sand Plover (Charadrius leschenaultii)",
+    "desc": "large plover with heavy black bill and greenish grey legs, standing on wet sand"
+  },
+  {
+    "file": "grey-headed-fish-eagle.jpg",
+    "cn": "灰头鱼雕",
+    "en": "Grey-headed Fish Eagle (Icthyophaga ichthyaetus)",
+    "desc": "fish eagle with grey head, brown body, white tail with black tip, perched by water"
+  },
+  {
+    "file": "grey-heron.jpg",
+    "cn": "苍鹭",
+    "en": "Grey Heron (Ardea cinerea)",
+    "desc": "large grey heron with black eye stripe and long black crest plumes"
+  },
+  {
+    "file": "grey-plover.jpg",
+    "cn": "灰斑鸻",
+    "en": "Grey Plover (Pluvialis squatarola)",
+    "desc": "plump plover, breeding plumage black and white spangled, black axillaries in flight"
+  },
+  {
+    "file": "grey-wagtail.jpg",
+    "cn": "灰鹡鸰",
+    "en": "Grey Wagtail (Motacilla cinerea)",
+    "desc": "grey-backed wagtail with bright lemon-yellow underparts and long tail"
+  },
+  {
+    "file": "gull-billed-tern.jpg",
+    "cn": "鸥嘴噪鸥",
+    "en": "Gull-billed Tern (Gelochelidon nilotica)",
+    "desc": "stout tern with thick short black bill, black cap, shallow forked tail"
+  },
+  {
+    "file": "intermediate-egret.jpg",
+    "cn": "中白鹭",
+    "en": "Intermediate Egret (Ardea intermedia)",
+    "desc": "medium white egret with yellow bill and gape ending below the eye"
+  },
+  {
+    "file": "japanese-paradise-flycatcher.jpg",
+    "cn": "紫寿带",
+    "en": "Japanese Paradise Flycatcher (Terpsiphone atrocaudata)",
+    "desc": "dark purple-black flycatcher with long dark tail streamers, white belly"
+  },
+  {
+    "file": "japanese-sparrowhawk.jpg",
+    "cn": "日本松雀鹰",
+    "en": "Japanese Sparrowhawk (Accipiter gularis)",
+    "desc": "very small sparrowhawk with fine barring on breast, long tail"
+  },
+  {
+    "file": "japanese-white-eye.jpg",
+    "cn": "暗绿绣眼鸟",
+    "en": "Japanese White-eye (Zosterops japonicus)",
+    "desc": "tiny olive-green warbler with a conspicuous white eye-ring, yellow throat"
+  },
+  {
+    "file": "light-vented-bulbul-jp.jpg",
+    "cn": "白头鹎",
+    "en": "Light-vented Bulbul (Pycnonotus sinensis)",
+    "desc": "bulbul with black crown and large white patch on nape, olive back"
+  },
+  {
+    "file": "little-cormorant-hk.jpg",
+    "cn": "黑颈鸬鹚",
+    "en": "Little Cormorant (Microcarbo niger)",
+    "desc": "small cormorant, all black with short bill, white speckling on head in breeding season"
+  },
+  {
+    "file": "little-gull.jpg",
+    "cn": "小鸥",
+    "en": "Little Gull (Hydrocoloeus minutus)",
+    "desc": "smallest gull with blackish underwings, small black bill, buoyant flight"
+  },
+  {
+    "file": "mediterranean-gull.jpg",
+    "cn": "黄腿银鸥",
+    "en": "Yellow-legged Gull (Larus michahellis)",
+    "desc": "large gull with dark grey back, bright yellow legs and yellow bill with red spot"
+  },
+  {
+    "file": "mugimaki-flycatcher.jpg",
+    "cn": "鸲姬鹟",
+    "en": "Mugimaki Flycatcher (Ficedula mugimaki)",
+    "desc": "flycatcher, male with blackish upperparts and brilliant orange-red throat and breast"
+  },
+  {
+    "file": "northern-pintail.jpg",
+    "cn": "针尾鸭",
+    "en": "Northern Pintail (Anas acuta)",
+    "desc": "elegant duck with long pointed tail, male brown head with white neck stripe"
+  },
+  {
+    "file": "northern-shoveler.jpg",
+    "cn": "琵嘴鸭",
+    "en": "Northern Shoveler (Spatula clypeata)",
+    "desc": "dabbling duck with enormous spatulate bill, male green head with white breast and chestnut flanks"
+  },
+  {
+    "file": "olive-backed-pipit.jpg",
+    "cn": "树鹨",
+    "en": "Olive-backed Pipit (Anthus hodgsoni)",
+    "desc": "olive-backed pipit with prominent pale supercilium and white ear patch"
+  },
+  {
+    "file": "oriental-magpie-robin-2.jpg",
+    "cn": "鹊鸲",
+    "en": "Oriental Magpie-Robin (Copsychus saularis)",
+    "desc": "black and white songbird with long cocked white-edged tail, glossy bluish black"
+  },
+  {
+    "file": "oriental-turtle-dove-hk.jpg",
+    "cn": "珠颈斑鸠",
+    "en": "Spotted Dove (Spilopelia chinensis)",
+    "desc": "grey-brown dove with black and white speckled patch on side of neck, pinkish legs"
+  },
+  {
+    "file": "oriental-white-eye-2.jpg",
+    "cn": "冕雀",
+    "en": "Sultan Tit (Melanochlora sultanea)",
+    "desc": "large tit with tall yellow crest, black throat and yellow underparts"
+  },
+  {
+    "file": "osprey.jpg",
+    "cn": "鹗",
+    "en": "Osprey (Pandion haliaetus)",
+    "desc": "large fish-eating raptor with white head and dark eye mask, angled dark patches under wings"
+  },
+  {
+    "file": "pacific-golden-plover.jpg",
+    "cn": "金斑鸻",
+    "en": "Pacific Golden Plover (Pluvialis fulva)",
+    "desc": "plover with golden spangled upperparts, breeding plumage black face and breast"
+  },
+  {
+    "file": "pacific-reef-egret.jpg",
+    "cn": "岩鹭",
+    "en": "Pacific Reef Heron (Egretta sacra)",
+    "desc": "heron in two colour morphs all slate grey or all white, on coastal rocks"
+  },
+  {
+    "file": "pacific-swallow.jpg",
+    "cn": "洋燕",
+    "en": "Pacific Swallow (Hirundo tahitica)",
+    "desc": "small dark blue swallow with reddish rump, shallow forked tail, dusky underparts"
+  },
+  {
+    "file": "painted-snipe.jpg",
+    "cn": "彩鹬",
+    "en": "Greater Painted-snipe (Rostratula benghalensis)",
+    "desc": "wading bird, female with chestnut head, bold white eye ring, glossy green back"
+  },
+  {
+    "file": "pheasant-tailed-jacana.jpg",
+    "cn": "水雉",
+    "en": "Pheasant-tailed Jacana (Hydrophasianus chirurgus)",
+    "desc": "jacana with very long toes walking on lily pads, long curved tail in breeding plumage"
+  },
+  {
+    "file": "pied-harrier.jpg",
+    "cn": "鹊鹞",
+    "en": "Pied Harrier (Circus melanoleucos)",
+    "desc": "harrier, male striking black and white pied pattern, low gliding flight"
+  },
+  {
+    "file": "pied-kingfisher.jpg",
+    "cn": "斑鱼狗",
+    "en": "Pied Kingfisher (Ceryle rudis)",
+    "desc": "large black and white kingfisher with shaggy crest, hovering over water"
+  },
+  {
+    "file": "pintail-snipe.jpg",
+    "cn": "针尾沙锥",
+    "en": "Pintail Snipe (Gallinago stenura)",
+    "desc": "snipe similar to common snipe with pin-like outer tail feathers"
+  },
+  {
+    "file": "plaintive-cisticola-2.jpg",
+    "cn": "斑文鸟",
+    "en": "Scaly-breasted Munia (Lonchura punctulata)",
+    "desc": "small brown finch with scale-like dark barring on breast and belly, thick bill"
+  },
+  {
+    "file": "purple-heron.jpg",
+    "cn": "草鹭",
+    "en": "Purple Heron (Ardea purpurea)",
+    "desc": "very tall slender heron with chestnut neck, black streaks, purple grey back"
+  },
+  {
+    "file": "red-throated-pipit.jpg",
+    "cn": "红喉鹨",
+    "en": "Red-throated Pipit (Anthus cervinus)",
+    "desc": "streaked brown pipit with brick-red throat and breast in breeding plumage"
+  },
+  {
+    "file": "river-tern.jpg",
+    "cn": "灰燕鸻",
+    "en": "Small Pratincole (Glareola lactea)",
+    "desc": "small grey pratincole with black underwings, sitting on bare sand"
+  },
+  {
+    "file": "ruddy-breasted-crake.jpg",
+    "cn": "红胸田鸡",
+    "en": "Ruddy-breasted Crake (Zapornia fusca)",
+    "desc": "small dark crake with grey face and chestnut breast, red legs, secretive"
+  },
+  {
+    "file": "ruddy-turnstone.jpg",
+    "cn": "翻石鹬",
+    "en": "Ruddy Turnstone (Arenaria interpres)",
+    "desc": "shorebird with bold orange black and white breeding plumage, short upturned bill"
+  },
+  {
+    "file": "siberian-blue-robin.jpg",
+    "cn": "红胁蓝尾鸲",
+    "en": "Siberian Blue Robin (Tarsiger cyanurus)",
+    "desc": "small robin, male blue upperparts with orange flanks and white supercilium"
+  },
+  {
+    "file": "sooty-headed-bulbul.jpg",
+    "cn": "黑头鹎",
+    "en": "Black-headed Bulbul (Pycnonotus atriceps)",
+    "desc": "bulbul with wholly black head, olive yellow body and yellow tail edges"
+  },
+  {
+    "file": "spotted-dove-hk.jpg",
+    "cn": "山斑鸠",
+    "en": "Oriental Turtle Dove (Streptopelia orientalis)",
+    "desc": "brown dove with black-and-white striped patch on neck, scaled chestnut wing feathers"
+  },
+  {
+    "file": "striated-swallow.jpg",
+    "cn": "斑腰燕",
+    "en": "Striated Swallow (Cecropis striolata)",
+    "desc": "swallow with rufous rump and bold black streaking on pale underparts"
+  },
+  {
+    "file": "swinhoe-white-eye.jpg",
+    "cn": "斯氏绣眼鸟",
+    "en": "Swinhoe\\u2019s White-eye (Zosterops simplex)",
+    "desc": "small olive-green white-eye, white eye-ring, dull yellow throat and chestnut flanks"
+  },
+  {
+    "file": "taiga-flycatcher.jpg",
+    "cn": "红喉姬鹟",
+    "en": "Taiga Flycatcher (Ficedula albicilla)",
+    "desc": "small flycatcher, male with orange-red throat, dark upperparts and white tail bases"
+  },
+  {
+    "file": "terek-sandpiper.jpg",
+    "cn": "翘嘴鹬",
+    "en": "Terek Sandpiper (Xenus cinereus)",
+    "desc": "sandpiper with slightly upturned bill and orange-yellow legs, active on mudflat"
+  },
+  {
+    "file": "ternmincks-stint.jpg",
+    "cn": "青脚滨鹬",
+    "en": "Temminck\\ (Calidris temminckii)",
+    "desc": "small grey-brown stint with yellowish-green legs and pale breast band"
+  },
+  {
+    "file": "tufted-duck.jpg",
+    "cn": "凤头潜鸭",
+    "en": "Tufted Duck (Aythya fuligula)",
+    "desc": "diving duck, male glossy black and white with drooping black crest on nape"
+  },
+  {
+    "file": "water-cock.jpg",
+    "cn": "红原鸡",
+    "en": "Red Junglefowl (Gallus gallus)",
+    "desc": "wild ancestor of chicken, male with red orange neck hackles and long curved dark tail"
+  },
+  {
+    "file": "whimbrel.jpg",
+    "cn": "中杓鹬",
+    "en": "Whimbrel (Numenius phaeopus)",
+    "desc": "curlew-like shorebird with two dark crown stripes and striped head, medium down-curved bill"
+  },
+  {
+    "file": "whiskered-tern.jpg",
+    "cn": "须浮鸥",
+    "en": "Whiskered Tern (Chlidonias hybrida)",
+    "desc": "marsh tern, breeding plumage with black cap and white cheek, dark grey body"
+  },
+  {
+    "file": "white-bellied-sea-eagle.jpg",
+    "cn": "白腹海雕",
+    "en": "White-bellied Sea Eagle (Haliaeetus leucogaster)",
+    "desc": "large raptor with pure white head and underparts, dark grey upperparts, soaring over sea"
+  },
+  {
+    "file": "white-rumped-munia.jpg",
+    "cn": "白腰文鸟",
+    "en": "White-rumped Munia (Lonchura striata)",
+    "desc": "dark brown munia with conspicuous white rump and long pointed black tail"
+  },
+  {
+    "file": "white-wagtail.jpg",
+    "cn": "白鹡鸰",
+    "en": "White Wagtail (Motacilla alba)",
+    "desc": "black white and grey wagtail with long tail constantly wagging, white face"
+  },
+  {
+    "file": "white-winged-tern.jpg",
+    "cn": "白翅浮鸥",
+    "en": "White-winged Tern (Chlidonias leucopterus)",
+    "desc": "marsh tern, breeding plumage all black body with white wing coverts"
+  },
+  {
+    "file": "yellow-bellied-prinia-2.jpg",
+    "cn": "黄腹鹪莺",
+    "en": "Yellow-bellied Prinia (Prinia flaviventris)",
+    "desc": "small olive warbler with bright yellow belly and long cocked tail"
+  },
+  {
+    "file": "yellow-billed-egret.jpg",
+    "cn": "黄嘴白鹭",
+    "en": "Chinese Egret (Egretta eulophotes)",
+    "desc": "white egret with yellow bill, shaggy white crest and blackish green legs"
+  },
+  {
+    "file": "yellow-cheeked-tit-2.jpg",
+    "cn": "黄颊山雀",
+    "en": "Yellow-cheeked Tit (Machlolophus spilonotus)",
+    "desc": "tit with black crested crown, bright yellow cheek and underparts, olive back"
+  },
+  {
+    "file": "zebra-dove.jpg",
+    "cn": "斑姬地鸠",
+    "en": "Zebra Dove (Geopelia striata)",
+    "desc": "small slender greyish dove with dense fine black barring on neck and breast"
+  },
+  {
+    "file": "cattle-egret.jpg",
+    "cn": "牛背鹭",
+    "en": "Cattle Egret (Bubulcus ibis)",
+    "desc": "stocky small white egret with short thick yellow bill, orange-buff plumes on head and back in breeding season, standing in grass"
+  },
+  {
+    "file": "red-rumped-swallow-2.jpg",
+    "cn": "金腰燕",
+    "en": "Red-rumped Swallow (Cecropis daurica)",
+    "desc": "swallow with dark blue upperparts, bright golden rufous rump, pale finely streaked underparts, long forked tail"
+  },
+  {
+    "file": "eared-grebe.jpg",
+    "cn": "小鸊䴘",
+    "en": "Little Grebe (Tachybaptus ruficollis)",
+    "desc": "small grebe with chestnut red neck and pale yellow gape patch in breeding plumage, floating on pond"
+  },
+  {
+    "file": "lesser-sand-plover.jpg",
+    "cn": "环颈鸻",
+    "en": "Kentish Plover (Charadrius alexandrinus)",
+    "desc": "small sandy plover with black legs, white collar and small black patch on side of breast, running on sand"
   }
 ]

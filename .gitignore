@@ -10,3 +10,7 @@ dist-ssr
 
 # 构建缓存
 tsconfig.*.tsbuildinfo
+
+# Python 缓存
+__pycache__/
+*.pyc

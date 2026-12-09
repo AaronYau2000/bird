@@ -178,7 +178,7 @@ function Footer() {
             鸟种信息参考《中国香港鸟类名录》《深圳野生动物志》等公开资料整理，仅供观鸟参考，具体记录请以官方发布为准。
           </p>
           <p className="mt-2">
-            AI 识别由浏览器端 TensorFlow.js + MobileNetV2 运行，照片不会上传服务器。
+            AI 识别支持两种模式：云端视觉大模型（照片直连你所配置的服务商，API Key 仅存于本机浏览器）与浏览器端 TensorFlow.js + MobileNetV2 本地推理（照片不出设备）。
           </p>
         </div>
       </div>
