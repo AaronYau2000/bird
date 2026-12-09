@@ -40,6 +40,8 @@ import {
   saveCloudConfig,
   recognizeWithCloud,
   testCloudConfig,
+  explainNetworkError,
+  validateApiKeyShape,
   type CloudConfig,
   type ProviderId,
 } from '../lib/cloudVision'
@@ -192,7 +194,7 @@ export default function IdentifyPage() {
         } catch (e) {
           if (controller.signal.aborted) return
           if (e instanceof DOMException && e.name === 'AbortError') return
-          const msg = e instanceof Error ? e.message : String(e)
+          const msg = explainNetworkError(cloudCfg.provider, e)
           patch({ stage: 'error', error: `云端识别失败：${msg}` })
           return
         }
@@ -1127,10 +1129,18 @@ function CloudSettings({
 
   const canSave = baseUrl.trim() && model.trim() && apiKey.trim()
 
+  // 密钥格式实时提示（仅在填了内容后提示，避免一上来就报错）
+  const keyHint = apiKey.trim() ? validateApiKeyShape(provider, apiKey) : null
+
   const doTest = async () => {
     setTesting(true)
     setTestMsg(null)
     try {
+      const shapeErr = validateApiKeyShape(provider, apiKey)
+      if (shapeErr) {
+        setTestMsg({ ok: false, text: shapeErr })
+        return
+      }
       const msg = await testCloudConfig(build())
       setTestMsg({ ok: true, text: msg })
     } catch (e) {
@@ -1187,7 +1197,31 @@ function CloudSettings({
             onChange={(e) => setModel(e.target.value)}
             placeholder="例如 qwen-vl-max"
             className="input"
+            list="cloud-model-options"
           />
+          <datalist id="cloud-model-options">
+            {(preset.models ?? []).map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+          {preset.models && preset.models.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {preset.models.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setModel(m)}
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+                    model === m
+                      ? 'border-forest-500 bg-forest-50 text-forest-700'
+                      : 'border-stone-200 text-stone-500 hover:border-forest-300 hover:text-forest-600'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <label className="label">接口地址（Base URL）</label>
@@ -1218,7 +1252,7 @@ function CloudSettings({
               type={showKey ? 'text' : 'password'}
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="sk-..."
+              placeholder={provider === 'zhipu' ? 'id.secret' : 'sk-...'}
               autoComplete="off"
               className="input pl-9 pr-10"
             />
@@ -1230,6 +1264,15 @@ function CloudSettings({
               {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          {apiKey.trim() && keyHint && (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-amber-700">{keyHint}</p>
+          )}
+          {!apiKey.trim() && provider === 'zhipu' && (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-stone-400">
+              智谱密钥形如 <code className="text-stone-500">id.secret</code>（中间有一个英文句点），
+              请完整复制，末尾 4 位是 id。
+            </p>
+          )}
         </div>
       </div>
 
@@ -1246,7 +1289,7 @@ function CloudSettings({
           ) : (
             <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           )}
-          <span className="break-all">{testMsg.text}</span>
+          <span className="break-all whitespace-pre-line">{testMsg.text}</span>
         </div>
       )}
 

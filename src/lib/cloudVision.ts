@@ -34,6 +34,8 @@ export interface ProviderPreset {
   keyUrl: string
   /** 是否支持图片输入 */
   note: string
+  /** 常用模型备选，供下拉选择 */
+  models?: string[]
 }
 
 export const PROVIDERS: ProviderPreset[] = [
@@ -54,15 +56,23 @@ export const PROVIDERS: ProviderPreset[] = [
     protocol: 'openai',
     keyUrl: 'https://bailian.console.aliyun.com/',
     note: '国内直连、无需代理，中文鸟类识别表现好',
+    models: ['qwen-vl-max', 'qwen-vl-plus', 'qwen-vl-turbo', 'qwen2.5-vl-72b-instruct'],
   },
   {
     id: 'zhipu',
     name: '智谱 GLM-4V',
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-    model: 'glm-4v-plus',
+    model: 'glm-4.6v',
     protocol: 'openai',
     keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
-    note: '国内直连，有免费额度',
+    note: '国内直连；glm-4.6v-flash 免费可用',
+    models: [
+      'glm-4.6v',
+      'glm-4.6v-flash',
+      'glm-4.1v-thinking-flash',
+      'glm-5.3-flash',
+      'glm-5v-turbo',
+    ],
   },
   {
     id: 'moonshot',
@@ -127,6 +137,40 @@ export function loadCloudConfig(): CloudConfig | null {
 export function saveCloudConfig(c: CloudConfig | null) {
   if (!c) localStorage.removeItem(LS_KEY)
   else localStorage.setItem(LS_KEY, JSON.stringify(c))
+}
+
+/**
+ * 智谱 API Key 的格式是 `id.secret`（中间有一个点）。
+ * 用户很容易只粘贴其中一段，或者把控制台里其他形态的字符串贴进来，
+ * 与其让浏览器抛一个笼统的 "Failed to fetch"，不如提前给出明确提示。
+ */
+export function validateApiKeyShape(provider: ProviderId, apiKey: string): string | null {
+  const key = apiKey.trim()
+  if (!key) return '请先填写 API Key'
+
+  if (provider === 'zhipu') {
+    if (!key.includes('.')) {
+      return [
+        '智谱的 API Key 应为「id.secret」两段格式（中间有一个英文句点）。',
+        '你填入的内容没有句点，多半是只复制了其中一段。',
+        '请回到 https://open.bigmodel.cn/usercenter/apikeys 重新复制完整密钥。',
+      ].join('\n')
+    }
+    const [id, secret] = key.split('.')
+    if (!id || !secret) return '智谱 API Key 格式错误：应形如「id.secret」，请重新复制完整密钥。'
+    if (!/^[a-zA-Z0-9]+$/.test(id) || !/^[a-zA-Z0-9]+$/.test(secret)) {
+      return '智谱 API Key 只应包含字母和数字（以句点分隔两段），请检查是否复制进了空格或换行。'
+    }
+    if (secret.length < 16) {
+      return '智谱 API Key 的密钥段长度异常，请重新完整复制（通常是 32 位）。'
+    }
+  }
+
+  if (provider === 'openai' && !key.startsWith('sk-')) {
+    return 'OpenAI 的 API Key 通常以 sk- 开头，请确认复制完整。'
+  }
+
+  return null
 }
 
 export interface CloudMatch {
@@ -475,6 +519,34 @@ function explainHttpError(status: number, body: string): string {
 }
 
 /**
+ * 把浏览器抛出的笼统 "Failed to fetch" 翻译成可操作的提示。
+ *
+ * fetch 失败只说明「没拿到响应」，原因有很多种：在 HTTPS 页面向
+ * 非 HTTPS 端点发请求会被浏览器直接拦掉、对方的 CORS 策略不允许
+ * 本域名、DNS 污染 / 网络不通、服务商要求走代理等。逐条排查成本很高，
+ * 所以这里给出最可能的几条，并提供直接验证的办法。
+ */
+export function explainNetworkError(provider: ProviderId, e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e)
+  if (!/failed to fetch|networkerror|load failed/i.test(msg)) {
+    return msg
+  }
+  const host =
+    PROVIDERS.find((p) => p.id === provider)?.baseUrl.replace(/^https?:\/\//, '').split('/')[0] ??
+    '服务商'
+
+  return [
+    `无法连接到 ${host}（浏览器网络层失败，未收到任何 HTTP 响应）。`,
+    '常见原因：',
+    '① 网络/代理问题：确认能正常访问该服务商的网站；',
+    '② HTTPS 混合内容：若把 Base URL 改成了 http:// 开头的地址，浏览器会直接拦截；',
+    '③ 跨域被拒：服务商未对本站域名开放 CORS；',
+    '④ 密钥格式错误：如智谱的 Key 应为 id.secret 两段格式，末尾 4 位是 id。',
+    '排查建议：先点「测试连接」，若仍失败，请用同一个 Key 在服务商官网的在线对话里验证密钥是否有效。',
+  ].join('\n')
+}
+
+/**
  * 调用云端模型识别图片。
  * @param imageSrc 本地 blob / dataURL
  */
@@ -556,6 +628,11 @@ export async function testCloudConfig(config: CloudConfig): Promise<string> {
     })
     if (!res.ok) throw new Error(explainHttpError(res.status, await res.text().catch(() => '')))
     return '连接成功，模型可用'
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') {
+      throw new Error('连接超时（30 秒），请检查网络或服务商状态')
+    }
+    throw new Error(explainNetworkError(config.provider, e))
   } finally {
     clearTimeout(timer)
   }
