@@ -245,11 +245,22 @@ export async function recognize(
     }
   }
 
-  // 视觉通道取前 N 名作为独立候选
-  const visualRanked = [...visualScores.entries()]
-    .filter(([, v]) => v > 0.34)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
+  // 视觉通道的绝对相似度天然偏高（任意两张自然生态照片都有相近的色调分布），
+  // 因此需要「相对最强匹配」做归一化，得到有区分度的相对分。
+  const visualRaw = [...visualScores.entries()].sort((a, b) => b[1] - a[1])
+  const visualBest = visualRaw.length ? visualRaw[0][1] : 0
+  // 归一化：以最强匹配为 1.0，减去一个基线，避免「人人都像」的候选挤占结果
+  const VISUAL_FLOOR = 0.72
+  const visualRel = new Map<string, number>()
+  for (const [birdId, v] of visualRaw) {
+    const rel = visualBest > 0 ? (v - VISUAL_FLOOR) / (1 - VISUAL_FLOOR) : 0
+    visualRel.set(birdId, Math.max(0, Math.min(1, rel)))
+  }
+  // 相对分最高的若干个才值得作为独立候选
+  const visualRanked = visualRaw
+    .filter(([, v]) => v >= visualBest * 0.97)
+    .slice(0, 6)
+    .map(([birdId]) => [birdId, visualRel.get(birdId) ?? 0] as [string, number])
 
   // --- 模型通道 ---
   // 只保留 ImageNet 中确属「鸟类」的类别作为模型候选，
@@ -280,20 +291,17 @@ export async function recognize(
   }
 
   // --- 融合 ---
-  // 最终得分 = 模型通道权重 × 模型分 + 视觉通道权重 × 视觉分
-  // 模型通道提供「这是什么鸟种」，视觉通道提供「长得像图鉴里的哪一只」。
-  const MODEL_W = 0.6
-  const VISUAL_W = 0.4
+  // 模型通道给出「属于哪个 ImageNet 鸟类类别 → 映射到哪个图鉴鸟种」，
+  // 视觉通道给出「与图鉴插画的长得有多像」。
+  // 两者融合时使用归一化后的视觉相对分，避免背景色调相似造成误判。
+  const MODEL_W = 0.72
+  const VISUAL_W = 0.28
   const predictions: Prediction[] = []
 
   for (const [birdId, m] of modelByBird) {
-    const visual = visualScores.get(birdId) ?? 0
-    const visualPart = visual * 100
-    // 视觉分偏低时不让它拖累模型判断
+    const visual = visualRel.get(birdId) ?? 0
     const similarity =
-      visual > 0
-        ? Math.min(99, m.modelScore * MODEL_W + visualPart * VISUAL_W * (0.4 + 0.6 * visual))
-        : m.modelScore
+      visual > 0 ? Math.min(99, m.modelScore * MODEL_W + visual * 100 * VISUAL_W) : m.modelScore
     predictions.push({
       index: m.index,
       rawLabel: m.rawLabel,
@@ -301,20 +309,21 @@ export async function recognize(
       probability: m.probability,
       birdId,
       similarity: Math.max(0, Math.min(99.5, similarity)),
-      source: visual > 0 ? 'hybrid' : 'model',
+      source: visual > 0.25 ? 'hybrid' : 'model',
     })
   }
 
-  // 视觉通道独立候选：模型没覆盖到的鸟种，视觉上足够接近的也应给出
+  // 视觉通道独立候选：模型未覆盖、但视觉上高度接近的鸟种
   for (const [birdId, v] of visualRanked) {
     if (modelByBird.has(birdId)) continue
+    if (v < 0.45) continue
     predictions.push({
       index: -1,
       rawLabel: 'visual-match',
       label: '视觉特征匹配',
       probability: v,
       birdId,
-      similarity: Math.max(0, Math.min(92, 28 + v * 100)),
+      similarity: Math.max(0, Math.min(62, 22 + v * 85)),
       source: 'visual',
     })
   }
@@ -323,8 +332,8 @@ export async function recognize(
   if (visualRanked.length > 0) {
     const best = visualRanked[0]
     const idx = predictions.findIndex((p) => p.birdId === best[0])
-    if (idx >= 0 && best[1] > 0.55) {
-      const boost = predictions[idx].source === 'model' ? 12 : 0
+    if (idx >= 0 && best[1] > 0.7) {
+      const boost = predictions[idx].source === 'model' ? 8 : 0
       predictions[idx].similarity = Math.min(99.5, predictions[idx].similarity + boost)
       predictions[idx].source = 'hybrid'
     }

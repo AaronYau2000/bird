@@ -77,61 +77,72 @@ export default function IdentifyPage() {
     }
   }, [])
 
-  const handleFile = useCallback(async (f: File) => {
-    if (!f.type.startsWith('image/')) {
-      setError('请上传图片文件（JPG / PNG / WebP）')
-      return
-    }
-    if (f.size > 15 * 1024 * 1024) {
-      setError('图片过大（超过 15MB），请压缩后再试')
-      return
-    }
-    setFile(f)
-    setError('')
-    setSaved(false)
-    setPredictions([])
-    const url = URL.createObjectURL(f)
-    setPreview(url)
-    try {
-      setThumb(await makeThumbnail(url))
-    } catch {
-      setThumb(url)
-    }
-    setStage('loading-model')
-  }, [])
+  // 识别指定文件；用递增的请求序号丢弃过期结果，避免快速换图时结果错位
+  const reqIdRef = useRef(0)
+  const runRecognitionFor = useCallback(
+    async (targetUrl: string) => {
+      const reqId = ++reqIdRef.current
+      setStage('loading-model')
+      setError('')
+      setLoadMsg('正在下载识别模型（约 14 MB，仅首次需要）…')
+      try {
+        await loadModel()
+        if (reqId !== reqIdRef.current) return
+        setLoadMsg('模型已就绪，正在分析图像…')
+        setStage('analyzing')
+        const result = await recognize(targetUrl, visualRefsRef.current)
+        if (reqId !== reqIdRef.current) return
+        setPredictions(result.predictions)
+        setElapsed(result.elapsedMs)
+        const mapped = result.predictions.find((p) => p.birdId)
+        if (mapped?.birdId) setSelectedBirdId(mapped.birdId)
+        setStage('done')
+      } catch (e) {
+        if (reqId !== reqIdRef.current) return
+        setError(
+          e instanceof Error
+            ? `识别失败：${e.message}`
+            : '识别失败，请检查网络后重试'
+        )
+        setStage('error')
+      }
+    },
+    []
+  )
 
-  const runRecognition = useCallback(async () => {
-    if (!file) return
-    setStage('loading-model')
-    setError('')
-    setLoadMsg('正在下载识别模型（约 14 MB，仅首次需要）…')
-    try {
-      await loadModel()
-      setLoadMsg('模型已就绪，正在分析图像…')
-      setStage('analyzing')
-      const result = await recognize(preview, visualRefsRef.current)
-      setPredictions(result.predictions)
-      setElapsed(result.elapsedMs)
-      const mapped = result.predictions.find((p) => p.birdId)
-      if (mapped?.birdId) setSelectedBirdId(mapped.birdId)
-      setStage('done')
-    } catch (e) {
-      setError(
-        e instanceof Error
-          ? `识别失败：${e.message}`
-          : '识别失败，请检查网络后重试'
-      )
-      setStage('error')
-    }
-  }, [file, preview])
+  const handleFile = useCallback(
+    async (f: File) => {
+      if (!f.type.startsWith('image/')) {
+        setError('请上传图片文件（JPG / PNG / WebP）')
+        return
+      }
+      if (f.size > 15 * 1024 * 1024) {
+        setError('图片过大（超过 15MB），请压缩后再试')
+        return
+      }
+      setFile(f)
+      setError('')
+      setSaved(false)
+      setPredictions([])
+      const url = URL.createObjectURL(f)
+      setPreview(url)
+      try {
+        setThumb(await makeThumbnail(url))
+      } catch {
+        setThumb(url)
+      }
+      setStage('loading-model')
+      // 立即用本次上传的 URL 触发识别，避免等待 state 更新导致读到旧预览
+      void runRecognitionFor(url)
+    },
+    [runRecognitionFor]
+  )
 
-  // 选择文件后自动开始识别
-  useEffect(() => {
-    if (file && (stage === 'loading-model' || stage === 'idle')) {
-      void runRecognition()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file])
+  // 对当前图片重新识别
+  const runRecognition = useCallback(() => {
+    if (!preview) return
+    void runRecognitionFor(preview)
+  }, [preview, runRecognitionFor])
 
   const birdMap = useMemo(() => new Map(BIRDS.map((b) => [b.id, b])), [])
   const candidates = useMemo(
