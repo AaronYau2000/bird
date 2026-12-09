@@ -725,7 +725,14 @@ async function callOpenAICompatible(
       throw new Error(explainHttpError(res.status, errText))
     }
 
-    const data = await res.json()
+    // errText 已经把响应体读掉了，这里不能再调 res.json()，
+    // 直接解析已读到的文本，否则会报 "body stream already read"
+    let data: any
+    try {
+      data = JSON.parse(errText)
+    } catch {
+      throw new Error(`模型返回了无法解析的内容：${errText.slice(0, 200)}`)
+    }
     // 兜底：有些服务以 200 返回 error 对象
     if (data?.error) {
       const errText = JSON.stringify(data)

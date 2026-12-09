@@ -33,6 +33,7 @@ import {
   loadImage,
   makeThumbnail,
   normalizeToJpeg,
+  SAFE_IMAGE_TYPES as SAFE_TYPES,
   type Prediction,
 } from '../lib/recognizer'
 import {
@@ -256,10 +257,31 @@ export default function IdentifyPage() {
       const overflow = accepted.length - use.length
 
       const created: PhotoItem[] = []
+      let convertFailed = 0
       for (const f of use) {
         // iPhone 相册里的照片默认是 HEIC，Safari 之外的浏览器基本读不了，
         // 先在本地转成 JPEG，后续所有环节都只处理 JPEG。
         const file = await normalizeToJpeg(f)
+        if (file.type === f.type && !SAFE_TYPES.includes(file.type)) {
+          // 转码失败：直接在这一项上给出明确原因，而不是让它走到云端再报「连不上」
+          convertFailed++
+          created.push({
+            id: nextId(),
+            fileName: f.name,
+            preview: URL.createObjectURL(f),
+            thumb: URL.createObjectURL(f),
+            stage: 'error',
+            candidates: [],
+            selectedBirdId: '',
+            elapsed: 0,
+            error:
+              '图片格式无法读取。' +
+              'iPhone 相册里的照片默认是 HEIC 格式，当前浏览器无法解码。' +
+              '请在相册里把图片「转换为 JPEG」后再上传，或先用其他 App 导出为 JPG。',
+            saved: false,
+          })
+          continue
+        }
         const url = URL.createObjectURL(file)
         let t = url
         try {
@@ -286,6 +308,12 @@ export default function IdentifyPage() {
 
       if (tooBig > 0) toast('部分图片已跳过', `${tooBig} 张图片超过 15MB`)
       if (overflow > 0) toast('超出数量上限', `已忽略多余的 ${overflow} 张`)
+      if (convertFailed > 0) {
+        toast(
+          '部分图片无法读取',
+          `${convertFailed} 张图片格式不受支持（可能是 HEIC），请转换为 JPEG 后重试`
+        )
+      }
 
       // 串行识别：一次一张，避免本地模型并发争抢或云端限流
       for (const it of created) {

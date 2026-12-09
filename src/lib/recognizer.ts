@@ -369,7 +369,7 @@ export function makeThumbnail(src: string, max = 480): Promise<string> {
 }
 
 /** Safari 能直接读、其余浏览器也能读的图片格式 */
-const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+export const SAFE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 /**
  * 把上传的文件统一转成 JPEG。
@@ -387,23 +387,46 @@ export async function normalizeToJpeg(file: File, maxSide = 2048): Promise<File>
 
   const url = URL.createObjectURL(file)
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image()
-      el.onload = () => resolve(el)
-      el.onerror = () => reject(new Error('decode failed'))
-      el.src = url
-    })
+    // 第一步：常规 <img> 解码
+    let img: HTMLImageElement | null = null
+    try {
+      img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image()
+        el.onload = () => resolve(el)
+        el.onerror = () => reject(new Error('decode failed'))
+        el.src = url
+      })
+    } catch {
+      /* 继续尝试 createImageBitmap */
+    }
 
-    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
+    let w = 0
+    let h = 0
+    let draw: (ctx: CanvasRenderingContext2D) => void
+
+    if (img && img.naturalWidth > 0) {
+      w = img.naturalWidth
+      h = img.naturalHeight
+      draw = (ctx) => ctx.drawImage(img!, 0, 0, w, h)
+    } else {
+      // 第二步：createImageBitmap 兜底，对 blob 更宽容
+      const blob = await file.arrayBuffer()
+      const bmp = await createImageBitmap(new Blob([blob], { type: file.type }))
+      w = bmp.width
+      h = bmp.height
+      draw = (ctx) => ctx.drawImage(bmp, 0, 0, w, h)
+    }
+
+    const scale = Math.min(1, maxSide / Math.max(w, h))
     const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
-    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    canvas.width = Math.max(1, Math.round(w * scale))
+    canvas.height = Math.max(1, Math.round(h * scale))
+    draw(canvas.getContext('2d')!)
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/jpeg', 0.9)
     )
-    if (!blob) return file
+    if (!blob) throw new Error('toBlob failed')
 
     const name = file.name.replace(/\.[^.]+$/, '') || 'photo'
     return new File([blob], `${name}.jpg`, { type: 'image/jpeg' })
